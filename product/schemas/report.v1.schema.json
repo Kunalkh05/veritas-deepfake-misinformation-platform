@@ -1,0 +1,1248 @@
+{
+  "$defs": {
+    "CapabilitiesSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "title": "Profile",
+          "type": "string"
+        },
+        "offline_only": {
+          "title": "Offline Only",
+          "type": "boolean"
+        },
+        "image_forensics": {
+          "title": "Image Forensics",
+          "type": "string"
+        },
+        "video_forensics": {
+          "title": "Video Forensics",
+          "type": "string"
+        },
+        "audio_forensics": {
+          "title": "Audio Forensics",
+          "type": "string"
+        },
+        "ocr": {
+          "title": "Ocr",
+          "type": "string"
+        },
+        "asr": {
+          "title": "Asr",
+          "type": "string"
+        },
+        "retrieval": {
+          "title": "Retrieval",
+          "type": "string"
+        },
+        "entailment": {
+          "title": "Entailment",
+          "type": "string"
+        },
+        "public_fetch_enabled": {
+          "default": false,
+          "title": "Public Fetch Enabled",
+          "type": "boolean"
+        },
+        "languages_supported": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Languages Supported",
+          "type": "array"
+        }
+      },
+      "required": [
+        "profile",
+        "offline_only",
+        "image_forensics",
+        "video_forensics",
+        "audio_forensics",
+        "ocr",
+        "asr",
+        "retrieval",
+        "entailment"
+      ],
+      "title": "CapabilitiesSummary",
+      "type": "object"
+    },
+    "ClaimReport": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "language": {
+          "default": "unknown",
+          "title": "Language",
+          "type": "string"
+        },
+        "origin_source": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "caption",
+            "ocr",
+            "asr"
+          ],
+          "title": "Origin Source",
+          "type": "string"
+        },
+        "origin_span": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Origin Span"
+        },
+        "origin_time_range": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TimeRange"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "is_opinion": {
+          "default": false,
+          "title": "Is Opinion",
+          "type": "boolean"
+        },
+        "is_manipulation_claim": {
+          "default": false,
+          "title": "Is Manipulation Claim",
+          "type": "boolean"
+        },
+        "resolved_time_window": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Resolved Time Window",
+          "type": "object"
+        },
+        "verdict": {
+          "default": "insufficient_evidence",
+          "enum": [
+            "supported",
+            "refuted",
+            "conflicting_evidence",
+            "insufficient_evidence",
+            "not_checkable"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "evidence_only_verdict": {
+          "default": "insufficient_evidence",
+          "enum": [
+            "supported",
+            "refuted",
+            "conflicting_evidence",
+            "insufficient_evidence",
+            "not_checkable"
+          ],
+          "title": "Evidence Only Verdict",
+          "type": "string"
+        },
+        "fusion_policy_applied": {
+          "default": "evidence_only",
+          "title": "Fusion Policy Applied",
+          "type": "string"
+        },
+        "fusion_decision_path": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fusion Decision Path",
+          "type": "array"
+        },
+        "raw_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Score"
+        },
+        "calibrated_probability": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Calibrated Probability"
+        },
+        "calibration_status": {
+          "default": "uncalibrated",
+          "title": "Calibration Status",
+          "type": "string"
+        },
+        "explanation": {
+          "default": "",
+          "title": "Explanation",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        },
+        "conflicting_evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflicting Evidence Ids",
+          "type": "array"
+        },
+        "entities": {
+          "additionalProperties": true,
+          "title": "Entities",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "text"
+      ],
+      "title": "ClaimReport",
+      "type": "object"
+    },
+    "ContextFieldCheck": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "who",
+            "what",
+            "when",
+            "where",
+            "event",
+            "source",
+            "possible_omission"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "consistent",
+            "misleading",
+            "insufficient_evidence",
+            "not_applicable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "claimed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Claimed"
+        },
+        "observed": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observed"
+        },
+        "reason": {
+          "default": "",
+          "title": "Reason",
+          "type": "string"
+        },
+        "evidence_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "field",
+        "status"
+      ],
+      "title": "ContextFieldCheck",
+      "type": "object"
+    },
+    "ContextReport": {
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "default": "not_applicable",
+          "enum": [
+            "consistent",
+            "misleading",
+            "insufficient_evidence",
+            "not_applicable"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "default": "",
+          "title": "Summary",
+          "type": "string"
+        },
+        "conflicts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "fields": {
+          "items": {
+            "$ref": "#/$defs/ContextFieldCheck"
+          },
+          "title": "Fields",
+          "type": "array"
+        },
+        "provenance_matches": {
+          "items": {
+            "$ref": "#/$defs/ProvenanceMatch"
+          },
+          "title": "Provenance Matches",
+          "type": "array"
+        },
+        "earliest_known_recording_bound": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Earliest Known Recording Bound"
+        },
+        "fusion_policy": {
+          "default": "evidence_only",
+          "title": "Fusion Policy",
+          "type": "string"
+        }
+      },
+      "title": "ContextReport",
+      "type": "object"
+    },
+    "EvidenceItem": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "passage_id": {
+          "title": "Passage Id",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "publisher": {
+          "default": "unknown",
+          "title": "Publisher",
+          "type": "string"
+        },
+        "canonical_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Canonical Url"
+        },
+        "published_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Published At"
+        },
+        "retrieved_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Retrieved At"
+        },
+        "language": {
+          "default": "unknown",
+          "title": "Language",
+          "type": "string"
+        },
+        "source_family": {
+          "default": "unknown",
+          "title": "Source Family",
+          "type": "string"
+        },
+        "origin": {
+          "default": "human_curated",
+          "enum": [
+            "human_curated",
+            "fact_check",
+            "generated",
+            "local_fixture",
+            "user_supplied",
+            "public_fetch"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "retrieval_score": {
+          "default": 0.0,
+          "title": "Retrieval Score",
+          "type": "number"
+        },
+        "stance": {
+          "default": "neutral",
+          "enum": [
+            "supports",
+            "refutes",
+            "neutral",
+            "insufficient"
+          ],
+          "title": "Stance",
+          "type": "string"
+        },
+        "duplicate_group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duplicate Group"
+        },
+        "is_primary_in_group": {
+          "default": true,
+          "title": "Is Primary In Group",
+          "type": "boolean"
+        },
+        "excluded_reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Excluded Reason"
+        },
+        "structured_facts": {
+          "additionalProperties": true,
+          "title": "Structured Facts",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "source_id",
+        "passage_id",
+        "text"
+      ],
+      "title": "EvidenceItem",
+      "type": "object"
+    },
+    "ExtractedTextSegment": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "enum": [
+            "ocr",
+            "asr",
+            "caption",
+            "manual"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "language": {
+          "default": "unknown",
+          "title": "Language",
+          "type": "string"
+        },
+        "start_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Start Sec"
+        },
+        "end_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Sec"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "integer"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Region"
+        },
+        "confidence": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Confidence"
+        }
+      },
+      "required": [
+        "source",
+        "text"
+      ],
+      "title": "ExtractedTextSegment",
+      "type": "object"
+    },
+    "MediaReport": {
+      "additionalProperties": false,
+      "properties": {
+        "present": {
+          "default": false,
+          "title": "Present",
+          "type": "boolean"
+        },
+        "media_type": {
+          "default": "none",
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "none"
+          ],
+          "title": "Media Type",
+          "type": "string"
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sha256"
+        },
+        "phash": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Phash"
+        },
+        "byte_size": {
+          "default": 0,
+          "title": "Byte Size",
+          "type": "integer"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "duration_sec": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Duration Sec"
+        },
+        "sample_rate_hz": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sample Rate Hz"
+        },
+        "face_tracks_detected": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Face Tracks Detected"
+        },
+        "frame_sample_count": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Sample Count"
+        },
+        "overall_assessment": {
+          "default": "inconclusive",
+          "enum": [
+            "manipulation_indicated",
+            "no_signal_detected",
+            "inconclusive"
+          ],
+          "title": "Overall Assessment",
+          "type": "string"
+        },
+        "descriptive_metadata": {
+          "additionalProperties": true,
+          "title": "Descriptive Metadata",
+          "type": "object"
+        },
+        "preprocessing": {
+          "additionalProperties": true,
+          "title": "Preprocessing",
+          "type": "object"
+        },
+        "tracks": {
+          "items": {
+            "$ref": "#/$defs/TrackSignal"
+          },
+          "title": "Tracks",
+          "type": "array"
+        },
+        "extracted_text": {
+          "items": {
+            "$ref": "#/$defs/ExtractedTextSegment"
+          },
+          "title": "Extracted Text",
+          "type": "array"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        }
+      },
+      "title": "MediaReport",
+      "type": "object"
+    },
+    "ModuleState": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "unavailable",
+            "failed",
+            "unsupported",
+            "inconclusive",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider"
+        },
+        "model_revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Revision"
+        },
+        "elapsed_ms": {
+          "default": 0.0,
+          "title": "Elapsed Ms",
+          "type": "number"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "status"
+      ],
+      "title": "ModuleState",
+      "type": "object"
+    },
+    "ProvenanceMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "match_type": {
+          "enum": [
+            "exact_sha256",
+            "perceptual_dhash",
+            "perceptual_phash"
+          ],
+          "title": "Match Type",
+          "type": "string"
+        },
+        "hamming_distance": {
+          "default": 0,
+          "title": "Hamming Distance",
+          "type": "integer"
+        },
+        "earliest_published_at": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Earliest Published At"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        },
+        "publisher": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Publisher"
+        },
+        "original_caption": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Caption"
+        },
+        "original_event": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Event"
+        },
+        "original_location": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Original Location"
+        },
+        "corroboration_required": {
+          "default": false,
+          "title": "Corroboration Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "asset_id",
+        "match_type"
+      ],
+      "title": "ProvenanceMatch",
+      "type": "object"
+    },
+    "TimeRange": {
+      "additionalProperties": false,
+      "properties": {
+        "start_sec": {
+          "title": "Start Sec",
+          "type": "number"
+        },
+        "end_sec": {
+          "title": "End Sec",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        }
+      },
+      "required": [
+        "start_sec",
+        "end_sec"
+      ],
+      "title": "TimeRange",
+      "type": "object"
+    },
+    "TrackSignal": {
+      "additionalProperties": false,
+      "properties": {
+        "track": {
+          "title": "Track",
+          "type": "string"
+        },
+        "modality": {
+          "enum": [
+            "image",
+            "video",
+            "audio",
+            "av",
+            "text"
+          ],
+          "title": "Modality",
+          "type": "string"
+        },
+        "assessment": {
+          "enum": [
+            "manipulation_indicated",
+            "no_signal_detected",
+            "inconclusive"
+          ],
+          "title": "Assessment",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "completed",
+            "unavailable",
+            "failed",
+            "unsupported",
+            "inconclusive",
+            "skipped"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "raw_score": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Score"
+        },
+        "calibrated_probability": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Calibrated Probability"
+        },
+        "calibration_status": {
+          "default": "uncalibrated",
+          "title": "Calibration Status",
+          "type": "string"
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coverage"
+        },
+        "quality": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quality"
+        },
+        "time_ranges": {
+          "items": {
+            "$ref": "#/$defs/TimeRange"
+          },
+          "title": "Time Ranges",
+          "type": "array"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Provider"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "track",
+        "modality",
+        "assessment",
+        "status"
+      ],
+      "title": "TrackSignal",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "1.0.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "request_id": {
+      "title": "Request Id",
+      "type": "string"
+    },
+    "created_at": {
+      "title": "Created At",
+      "type": "string"
+    },
+    "as_of": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "As Of"
+    },
+    "provenance_tag": {
+      "default": "live",
+      "enum": [
+        "live",
+        "sample_fixture",
+        "test_corpus"
+      ],
+      "title": "Provenance Tag",
+      "type": "string"
+    },
+    "profile": {
+      "default": "offline",
+      "title": "Profile",
+      "type": "string"
+    },
+    "fusion_policy": {
+      "default": "evidence_only",
+      "title": "Fusion Policy",
+      "type": "string"
+    },
+    "model_revisions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Model Revisions",
+      "type": "object"
+    },
+    "timings_ms": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Timings Ms",
+      "type": "object"
+    },
+    "capabilities": {
+      "$ref": "#/$defs/CapabilitiesSummary"
+    },
+    "modules": {
+      "items": {
+        "$ref": "#/$defs/ModuleState"
+      },
+      "title": "Modules",
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Limitations",
+      "type": "array"
+    },
+    "warnings": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "media": {
+      "$ref": "#/$defs/MediaReport"
+    },
+    "context": {
+      "$ref": "#/$defs/ContextReport"
+    },
+    "claims": {
+      "items": {
+        "$ref": "#/$defs/ClaimReport"
+      },
+      "title": "Claims",
+      "type": "array"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "excluded_evidence": {
+      "items": {
+        "$ref": "#/$defs/EvidenceItem"
+      },
+      "title": "Excluded Evidence",
+      "type": "array"
+    },
+    "summary": {
+      "default": "",
+      "title": "Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "request_id",
+    "created_at",
+    "capabilities"
+  ],
+  "title": "AnalysisReport",
+  "type": "object",
+  "$id": "https://veritas.local/schemas/report.1.0.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

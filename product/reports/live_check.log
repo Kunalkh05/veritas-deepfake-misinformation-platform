@@ -1,0 +1,11 @@
+Seeded isolated fixture corpus: {'documents': 10, 'passages': 10, 'media_provenance': 0}
+HEALTH 200: {"status":"ok","schema_version":"1.0.0","profile":"offline","offline_only":true,"store":{"documents":10,"passages":10,"live_passages":0,"media_provenance":0,"jobs":0}}
+HTTP /v1/verify/claim 200: verdicts=['refuted'], evidence=2
+HTTP /v1/detect/image 200: ocr_texts=['VERITAS TEST 2026'], regions=[{'x': 40, 'y': 84, 'w': 180, 'h': 16}]
+HTTP /v1/analyze async 202: job_id=job_e6cb0b10a26e44e6
+JOB job_e6cb0b10a26e44e6 completed: verdicts=['supported']
+JOB job_e6cb0b10a26e44e6 deleted: {'job_id': 'job_e6cb0b10a26e44e6', 'action': 'deleted'}
+SDK parity: {"sdk_parity": "passed", "schema_version": "1.0.0", "fusion_policy": "evidence_only", "media_overall": "inconclusive", "context_status": "misleading", "claim_verdicts": ["refuted"], "evidence_count": 2}
+Mobile client (Node v26.8.1 runtime, no physical device): {"schemaVersion": "1.0.0", "mediaStatus": "inconclusive", "contextStatus": "misleading", "verdicts": [{"text": "This footage was recorded in Nagpur today", "verdict": "refuted", "citations": 2}], "warnings": []}
+PARITY PASSED: ('1.0.0', 'evidence_only', ['refuted'], 2)
+Loopback test server stopped cleanly.

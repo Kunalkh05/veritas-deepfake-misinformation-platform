@@ -1,0 +1,137 @@
+{
+  "run_id": "veritas-2026-12-25-arm64-m1-01",
+  "started_at": "2026-12-25T15:59:00+00:00",
+  "finished_at": "2026-12-25T16:04:00+00:00",
+  "environment": {
+    "os": "macOS 27.2.1",
+    "hardware": "Apple M1 (8 GB RAM)",
+    "python": "3.13.2 (arm64 venv)",
+    "torch": "2.16.0 (mps=True, deterministic CPU verified)",
+    "node": "v26.8.1",
+    "ffmpeg": "8.1.2",
+    "tesseract": "eng, osd, snum"
+  },
+  "capabilities": {
+    "python": {
+      "status": "passed",
+      "evidence": "reports/live_check.log",
+      "detail": "Installable veritas package ran Engine.analyze() server-free and matched CLI/HTTP/SDK normalized payload ('1.0.0', 'evidence_only', ['refuted'], 2)."
+    },
+    "image": {
+      "status": "blocked",
+      "evidence": "reports/experiments.md",
+      "detail": "MultiBranchImageCNN and FrozenEncoderLinearHead architectures run and reload cleanly on procedural fixtures, but no real-world trained synthetic-image checkpoint is provisioned locally.",
+      "remedy": "Train MultiBranchImageCNN on licensed GenImage/matched-JPEG splits or place a verified SHA-256 checkpoint in product/.cache/models/image_cnn.pt."
+    },
+    "video": {
+      "status": "blocked",
+      "evidence": "reports/experiments.md",
+      "detail": "Video stream validation, PTS frame sampling, Haar face tracking, and temporal heads run cleanly, but no real-world face-forgery checkpoint is provisioned locally.",
+      "remedy": "Train TemporalAttentionHead on actor-disjoint licensed video datasets (e.g., DFDC/Celeb-DF) and save to product/.cache/models/video_temporal.pt."
+    },
+    "audio": {
+      "status": "blocked",
+      "evidence": "reports/experiments.md",
+      "detail": "FFmpeg PCM decode, VAD/silence/clipping metrics, log-mel SpectrogramCNN, and dubbing control guards run cleanly, but no real-world anti-spoofing checkpoint is provisioned locally.",
+      "remedy": "Train SpectrogramCNN on licensed anti-spoof audio data and save to product/.cache/models/audio_cnn.pt."
+    },
+    "extraction": {
+      "status": "blocked",
+      "evidence": "reports/live_check.log",
+      "detail": "Tesseract OCR passed on real PNG returning ['VERITAS TEST 2026'] with bounding box [{'x': 40, 'y': 84, 'w': 180, 'h': 16}], but local ASR (faster-whisper) is not installed in this offline build and Devanagari tessdata (hin/mar) is absent.",
+      "remedy": "Install optional faster-whisper + small local Whisper weights and Tesseract hin/mar tessdata packs."
+    },
+    "retrieval": {
+      "status": "passed",
+      "evidence": "reports/check.log",
+      "detail": "SQLite + BM25 lexical retriever passed test_conflict (syndication dedup), test_time_cutoff (post-cutoff exclusion), test_evidence_gap, and achieved Recall@5=1.0 on the 4-query fixture suite (reports/experiments.md)."
+    },
+    "claims": {
+      "status": "blocked",
+      "evidence": "reports/experiments.md",
+      "detail": "End-to-end evidence-grounded verification and structured comparator pass all unit/contract tests with checked evidence IDs, and EvidencePairClassifier passes fixture smoke training; real-world multilingual NLI weights are not yet provisioned.",
+      "remedy": "Train EvidencePairClassifier on curated real-world multilingual claim/evidence splits (e.g., IndicClaimBuster) and save to product/.cache/models/text_verifier.pt."
+    },
+    "context": {
+      "status": "passed",
+      "evidence": "reports/check.log",
+      "detail": "Exact SHA-256 and perceptual dHash/pHash matching plus who/what/when/where/event/source/possible_omission checks passed test_reused_clip, test_same_image, and test_misleading_pair."
+    },
+    "multilingual": {
+      "status": "passed",
+      "evidence": "reports/check.log",
+      "detail": "Passed test_language and test_multilingual_detection_and_entities across English (en), Hindi (hi), Marathi (mr), and Hinglish (hi-Latn) preserving Devanagari Unicode and negation."
+    },
+    "fusion": {
+      "status": "passed",
+      "evidence": "reports/experiments.md",
+      "detail": "Executed evidence_only (default), always_included, and relevance_gated across 4 paired scenarios with fixed corpus and stub detector sweep; see controlled comparison table in reports/experiments.md."
+    },
+    "training": {
+      "status": "passed",
+      "evidence": "reports/check.log",
+      "detail": "test_all_original_models_train_and_reload passed CPU forward, backward, parameter update, checkpoint reload (<1e-6 diff), and determinism checks across all original image, CLIP-probe, video, audio, and text heads (procedural fixtures only)."
+    },
+    "real_evaluation": {
+      "status": "blocked",
+      "evidence": "reports/experiments.md",
+      "detail": "Held-out evaluation on real-world labeled forensic and multilingual verification datasets has not been run because no licensed external datasets are present in this workspace.",
+      "remedy": "Acquire permitted labeled datasets, validate manifests with assert_no_leakage(), and run held-out evaluation scripts separating real metrics from fixtures."
+    },
+    "provider_swap": {
+      "status": "passed",
+      "evidence": "reports/check.log",
+      "detail": "test_provider_swap_and_offline verified swapping two ImageDetector implementations without client changes and confirmed offline profile rejects non-local assets."
+    },
+    "api": {
+      "status": "passed",
+      "evidence": "reports/live_check.log",
+      "detail": "Live loopback uvicorn server passed /health, /v1/verify/claim, /v1/detect/image upload, async /v1/analyze 202 job submission, worker completion poll, and DELETE cleanup; OpenAPI schema exported to reports/openapi.json."
+    },
+    "sdk": {
+      "status": "passed",
+      "evidence": "reports/live_check.log",
+      "detail": "Typed TypeScript @veritas/sdk compiled cleanly (reports/web_build.log) and passed node sdk/test/parity.mjs against the live loopback server."
+    },
+    "web": {
+      "status": "passed",
+      "evidence": "reports/web_build.log",
+      "detail": "React/Vite/TypeScript client passed strict tsc --noEmit and vite build with accessible Media/Context/Claims/Developer tabs, fixture marking, export JSON, and job controls (note: interactive browser screenshot QA not run in headless CLI)."
+    },
+    "mobile": {
+      "status": "passed",
+      "evidence": "reports/live_check.log",
+      "detail": "Executed mobile/client-example.ts via Node v26.8.1 native fetch against live loopback API; physical iOS/Android device or simulator was not tested in this CLI session."
+    },
+    "privacy": {
+      "status": "passed",
+      "evidence": "reports/check.log",
+      "detail": "Passed test_invalid_input, test_hostile_content (SSRF/loopback blocks + prompt-injection quarantine), test_security_token_and_redaction, and ownership enforcement in test_api_routes_and_job_poll."
+    },
+    "reproducibility": {
+      "status": "passed",
+      "evidence": "reports/check.log",
+      "detail": "Native arm64 product/.venv locked in requirements.lock, Makefile targets provided, JSON Schema exported (schemas/report.v1.schema.json), 112-row research.csv verified, and 24/24 pytest tests green."
+    }
+  },
+  "cases": {
+    "reused_clip": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_reused_clip PASSED"},
+    "illustration": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_illustration PASSED"},
+    "same_image": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_same_image PASSED"},
+    "manipulated_claim": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_manipulated_claim PASSED"},
+    "event_invariance": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_event_invariance PASSED"},
+    "misleading_pair": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_misleading_pair PASSED"},
+    "evidence_gap": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_evidence_gap PASSED"},
+    "conflict": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_conflict PASSED"},
+    "time_cutoff": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_time_cutoff PASSED"},
+    "language": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_language PASSED"},
+    "speech": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_speech PASSED"},
+    "no_weights": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_no_weights PASSED"},
+    "invalid_input": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_invalid_input PASSED"},
+    "job_lifecycle": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_job_lifecycle PASSED"},
+    "hostile_content": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_hostile_content PASSED"},
+    "leakage": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_leakage PASSED"},
+    "sdk_parity": {"status": "passed", "evidence": "reports/live_check.log", "detail": "PARITY PASSED: ('1.0.0', 'evidence_only', ['refuted'], 2) across library, CLI, HTTP, and TS SDK"},
+    "offline": {"status": "passed", "evidence": "reports/check.log", "detail": "tests/test_contract_cases.py::test_provider_swap_and_offline PASSED"}
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@veritas/sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Typed TypeScript/JavaScript client for the Veritas Media Forensics & Claim Verification API",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test:parity": "node test/parity.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

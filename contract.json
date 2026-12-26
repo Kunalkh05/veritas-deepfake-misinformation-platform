@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "root": "product",
+  "files": [
+    "README.md", "Makefile", "pyproject.toml", "docs/architecture.md",
+    "docs/model-cards.md", "docs/data.md", "reports/research.csv",
+    "reports/experiments.md", "reports/run.json", "reports/openapi.json",
+    "reports/example.json", "reports/check.log"
+  ],
+  "report_format": {
+    "path": "reports/run.json",
+    "description": "Include every key below once, with its own status object in capabilities or cases. Every evidence path is relative to product/. Use a real, nonempty run log or measurement file, including an error record for blocked items. Cite the line, test or section in detail. Never point to run.json itself. Use a run_id and timestamps for the current execution.",
+    "example_shape_only": {
+      "run_id": "<unique value>",
+      "started_at": "<ISO 8601>",
+      "finished_at": "<ISO 8601>",
+      "capabilities": {"image": {"status": "blocked", "evidence": "reports/weights.log", "detail": "<observed error>", "remedy": "<precise fix>"}},
+      "cases": {"reused_clip": {"status": "passed", "evidence": "reports/check.log", "detail": "<actual test name and outcome>"}}
+    }
+  },
+  "capabilities": {
+    "python": "Install package, analyze media and text, serialize versioned result without a server.",
+    "image": "Run trained synthetic-image inference on a real input. Record weights and scope.",
+    "video": "Run trained face-forgery inference with timed samples on a real video.",
+    "audio": "Run a trained spoof detector on actual audio, independently of ASR.",
+    "extraction": "Run real speech transcription and OCR on known text with time and region provenance.",
+    "retrieval": "Ingest dated source data, retrieve passages, deduplicate and exclude future evidence.",
+    "claims": "Run end-to-end text verification with retrieved evidence, a trained entailment provider and checked IDs.",
+    "context": "Retrieve an earlier image or clip and evaluate the date claim separately from the event.",
+    "multilingual": "Demonstrate English, Hindi, Marathi and Hinglish checks with scope reported for each.",
+    "fusion": "Execute three comparable fusion policies with a fixed evidence snapshot.",
+    "training": "Execute training, weight change, reload and inference tests on original vision, temporal, audio and text heads. Fixtures allowed for this capability.",
+    "real_evaluation": "Run held-out evaluation on permitted labeled real-world examples for both product goals. Give counts and provenance.",
+    "provider_swap": "Run two interchangeable implementations without changing client code. Test local-only mode.",
+    "api": "Verify a live local API and worker, file upload and completed job using the published schema.",
+    "sdk": "Run typed JS/TS client against local API and verify parity with Python.",
+    "web": "Build and test the website, submission, progress, result, export, deletion and error states.",
+    "mobile": "Run a mobile client integration check against a local instance and state the tested device or simulator.",
+    "privacy": "Run access, cleanup, input boundaries, source safety and isolation tests.",
+    "reproducibility": "Verify clean setup, locks, full checks, results provenance and docs."
+  },
+  "cases": {
+    "reused_clip": "An earlier exact match contradicts a new recording date while a separate Nagpur flood claim stays unresolved.",
+    "illustration": "A disclosed synthetic illustration does not overturn an independently documented event.",
+    "same_image": "Change only the caption. Media signals stay identical while context can change.",
+    "manipulated_claim": "Explicit manipulation claim permits the adaptive route. Unsupported detector or bad quality triggers abstention.",
+    "event_invariance": "Sweep unrelated forensic score from 0 to 1. Safe factual verdict stays unchanged.",
+    "misleading_pair": "Related content with wrong date, person or place is not accepted on similarity alone.",
+    "evidence_gap": "No relevant evidence yields insufficient_evidence. No made-up citation.",
+    "conflict": "Two genuinely independent opposite sources produce conflicting_evidence. Copies count once.",
+    "time_cutoff": "Post-cutoff evidence is excluded. Relative dates without an anchor remain unresolved.",
+    "language": "Preserve Marathi and Hindi Unicode, code-mixed dates, units, negations and quotation attribution.",
+    "speech": "Compare genuine dubbed speech, silent video, audio-only and a missing face track.",
+    "no_weights": "Missing or damaged weights cause explicit unavailability while unaffected tasks still run.",
+    "invalid_input": "Empty or malformed requests, oversized media and misleading extensions are rejected safely.",
+    "job_lifecycle": "Exercise retries, duplicate submissions, cancellation, ownership, restart and expiration.",
+    "hostile_content": "Treat instructions inside OCR and documents as data, render escaped HTML and block local URL targets.",
+    "leakage": "Reject train/test overlap among derivative clips, identity, language variants and shared source events.",
+    "sdk_parity": "Compare normalized payloads via library, CLI, HTTP and JS client.",
+    "offline": "Verify provisioned offline operation with external connections disabled. No upload to third-party inference."
+  }
+}

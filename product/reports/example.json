@@ -1,0 +1,435 @@
+{
+  "schema_version": "1.0.0",
+  "request_id": "req_eea8a96ce1eb",
+  "created_at": "2026-12-25T16:03:37.036478+00:00",
+  "as_of": "2026-12-25T12:00:00+05:30",
+  "provenance_tag": "test_corpus",
+  "profile": "offline",
+  "fusion_policy": "evidence_only",
+  "model_revisions": {
+    "audio_spoof": "veritas_spectrogram_cnn_v1@0.1.0",
+    "entailment": "veritas_evidence_pair_nn_v1@0.1.0",
+    "image_synthesis": "veritas_multibranch_cnn_v1@0.1.0",
+    "video_forgery": "veritas_temporal_attention_v1@0.1.0"
+  },
+  "timings_ms": {
+    "verification_ms": 3.79,
+    "total_ms": 3.94
+  },
+  "capabilities": {
+    "profile": "offline",
+    "offline_only": true,
+    "image_forensics": "unavailable",
+    "video_forensics": "unavailable",
+    "audio_forensics": "unavailable",
+    "ocr": "available",
+    "asr": "optional_not_configured",
+    "retrieval": "available_bm25_sqlite",
+    "entailment": "unavailable",
+    "public_fetch_enabled": false,
+    "languages_supported": [
+      "en",
+      "hi",
+      "mr",
+      "hi-Latn"
+    ]
+  },
+  "modules": [
+    {
+      "name": "entailment_neural",
+      "status": "unavailable",
+      "provider": null,
+      "model_revision": null,
+      "elapsed_ms": 0.0,
+      "detail": "Missing weights for veritas_evidence_pair_nn_v1 at /private/var/folders/w6/mzwk1x5n72x22jsjpmy_zlv00000gn/T/tmp0183ngxl/m/text_verifier.pt. Run `veritas provision` or configure local weights.",
+      "warnings": []
+    },
+    {
+      "name": "retrieval_bm25",
+      "status": "completed",
+      "provider": "veritas_bm25_lexical",
+      "model_revision": null,
+      "elapsed_ms": 0.0,
+      "detail": "Lexical BM25 with as_of cutoff and syndication dedup.",
+      "warnings": []
+    }
+  ],
+  "limitations": [
+    "No global truth percentage is produced; media manipulation, contextual fit, and factual claim verdicts are reported separately.",
+    "Raw detector scores are uncalibrated unless explicitly marked calibrated with a disjoint calibration split.",
+    "Biometric identification and social-graph propagation features are intentionally excluded."
+  ],
+  "warnings": [],
+  "media": {
+    "present": false,
+    "media_type": "none",
+    "sha256": null,
+    "phash": null,
+    "byte_size": 0,
+    "width": null,
+    "height": null,
+    "duration_sec": null,
+    "sample_rate_hz": null,
+    "face_tracks_detected": null,
+    "frame_sample_count": null,
+    "overall_assessment": "inconclusive",
+    "descriptive_metadata": {},
+    "preprocessing": {},
+    "tracks": [],
+    "extracted_text": [],
+    "notes": []
+  },
+  "context": {
+    "status": "misleading",
+    "summary": "Evidence passages refute factual details asserted in the caption.",
+    "conflicts": [],
+    "fields": [
+      {
+        "field": "when",
+        "status": "insufficient_evidence",
+        "claimed": "2026-12-20T00:00:00Z",
+        "observed": null,
+        "reason": "No dated provenance match available to bound recording date.",
+        "evidence_ids": []
+      },
+      {
+        "field": "where",
+        "status": "insufficient_evidence",
+        "claimed": "Nagpur, Pune",
+        "observed": null,
+        "reason": "No matched provenance location to corroborate or refute.",
+        "evidence_ids": []
+      },
+      {
+        "field": "event",
+        "status": "insufficient_evidence",
+        "claimed": "unspecified",
+        "observed": null,
+        "reason": "Insufficient provenance to verify event depiction (a reused clip does not prove whether a separate event occurred).",
+        "evidence_ids": []
+      },
+      {
+        "field": "who",
+        "status": "insufficient_evidence",
+        "claimed": null,
+        "observed": null,
+        "reason": "Biometric identification is intentionally disabled; identity claims require dated textual sources.",
+        "evidence_ids": []
+      },
+      {
+        "field": "source",
+        "status": "insufficient_evidence",
+        "claimed": "This footage was recorded in Nagpur today. Pune metro line extension opened for passengers on 20 December 2026.",
+        "observed": null,
+        "reason": "No matching media provenance entry found in local archive.",
+        "evidence_ids": []
+      },
+      {
+        "field": "possible_omission",
+        "status": "insufficient_evidence",
+        "claimed": null,
+        "observed": null,
+        "reason": "No omitted qualification detected in available evidence.",
+        "evidence_ids": []
+      }
+    ],
+    "provenance_matches": [],
+    "earliest_known_recording_bound": null,
+    "fusion_policy": "evidence_only"
+  },
+  "claims": [
+    {
+      "id": "clm_1_b790348d",
+      "text": "This footage was recorded in Nagpur today",
+      "language": "en",
+      "origin_source": "manual",
+      "origin_span": [
+        0,
+        41
+      ],
+      "origin_time_range": null,
+      "is_opinion": false,
+      "is_manipulation_claim": false,
+      "resolved_time_window": {
+        "start": "2026-12-25T00:00:00+05:30",
+        "end": "2026-12-25T23:59:59+05:30",
+        "anchor": "2026-12-25T12:00:00+05:30",
+        "status": "resolved"
+      },
+      "verdict": "refuted",
+      "evidence_only_verdict": "refuted",
+      "fusion_policy_applied": "evidence_only",
+      "fusion_decision_path": [
+        "policy=evidence_only",
+        "evidence_verdict=refuted",
+        "forensic_signal_excluded_by_default_S43"
+      ],
+      "raw_score": null,
+      "calibrated_probability": null,
+      "calibration_status": "uncalibrated",
+      "explanation": "Verdict: refuted. Refuted by 2 independent source family(ies). Evidence cited: [ev_1: Local Fact Check (Test Fixture), 2026-12-25, stance=refutes]; [ev_2: Regional Weather Desk (Test Fixture), 2021-09-12, stance=refutes].",
+      "evidence_ids": [
+        "ev_1",
+        "ev_2"
+      ],
+      "conflicting_evidence_ids": [
+        "ev_1",
+        "ev_2"
+      ],
+      "entities": {
+        "negated": false,
+        "negation_terms": [],
+        "quotes": [],
+        "quantities": [],
+        "locations": [
+          "Nagpur"
+        ],
+        "events": [],
+        "people": [],
+        "time_window": {
+          "start": "2026-12-25T00:00:00+05:30",
+          "end": "2026-12-25T23:59:59+05:30",
+          "anchor": "2026-12-25T12:00:00+05:30",
+          "status": "resolved"
+        }
+      }
+    },
+    {
+      "id": "clm_2_b556587f",
+      "text": "Pune metro line extension opened for passengers on 20 December 2026",
+      "language": "en",
+      "origin_source": "manual",
+      "origin_span": [
+        43,
+        110
+      ],
+      "origin_time_range": null,
+      "is_opinion": false,
+      "is_manipulation_claim": false,
+      "resolved_time_window": {
+        "start": "2026-12-20T00:00:00Z",
+        "end": "2026-12-20T23:59:59Z",
+        "anchor": "explicit_date",
+        "status": "resolved"
+      },
+      "verdict": "supported",
+      "evidence_only_verdict": "supported",
+      "fusion_policy_applied": "evidence_only",
+      "fusion_decision_path": [
+        "policy=evidence_only",
+        "evidence_verdict=supported",
+        "forensic_signal_excluded_by_default_S43"
+      ],
+      "raw_score": null,
+      "calibrated_probability": null,
+      "calibration_status": "uncalibrated",
+      "explanation": "Verdict: supported. Supported by 1 independent source family(ies). Evidence cited: [ev_3: Transit Bulletin (Test Fixture), 2026-12-20, stance=supports].",
+      "evidence_ids": [
+        "ev_3"
+      ],
+      "conflicting_evidence_ids": [],
+      "entities": {
+        "negated": false,
+        "negation_terms": [],
+        "quotes": [],
+        "quantities": [],
+        "locations": [
+          "Pune"
+        ],
+        "events": [],
+        "people": [],
+        "time_window": {
+          "start": "2026-12-20T00:00:00Z",
+          "end": "2026-12-20T23:59:59Z",
+          "anchor": "explicit_date",
+          "status": "resolved"
+        }
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev_1",
+      "source_id": "fix_nagpur_2026_debunk",
+      "passage_id": "fix_nagpur_2026_debunk_p1",
+      "title": "Fact Check: Viral Nagpur flood clip is from 2021",
+      "text": "A viral clip claimed to be recorded in Nagpur today is actually an old video from 2021. It was not recorded today.",
+      "publisher": "Local Fact Check (Test Fixture)",
+      "canonical_url": "https://example.org/fixtures/nagpur-2026-check",
+      "published_at": "2026-12-25T10:00:00+05:30",
+      "retrieved_at": "2026-12-25T16:03:36.970837+00:00",
+      "language": "en",
+      "source_family": "fixture_fc_1",
+      "origin": "local_fixture",
+      "retrieval_score": 3.7982,
+      "stance": "refutes",
+      "duplicate_group": "dup_2802743db5e87d75",
+      "is_primary_in_group": true,
+      "excluded_reason": null,
+      "structured_facts": {}
+    },
+    {
+      "id": "ev_2",
+      "source_id": "fix_nagpur_2021",
+      "passage_id": "fix_nagpur_2021_p1",
+      "title": "Heavy rainfall causes waterlogging in parts of Nagpur",
+      "text": "Heavy rainfall on 12 September 2021 caused severe waterlogging in low-lying areas of Nagpur. This old video from 2021 was widely circulated online.",
+      "publisher": "Regional Weather Desk (Test Fixture)",
+      "canonical_url": "https://example.org/fixtures/nagpur-2021-rain",
+      "published_at": "2021-09-12T08:00:00+05:30",
+      "retrieved_at": "2026-12-25T16:03:36.969584+00:00",
+      "language": "en",
+      "source_family": "fixture_weather_a",
+      "origin": "local_fixture",
+      "retrieval_score": 1.4993,
+      "stance": "refutes",
+      "duplicate_group": "dup_211b0e5e2397958c",
+      "is_primary_in_group": true,
+      "excluded_reason": null,
+      "structured_facts": {}
+    },
+    {
+      "id": "ev_3",
+      "source_id": "fix_illust_event",
+      "passage_id": "fix_illust_event_p1",
+      "title": "Official release confirms new metro line opening",
+      "text": "Pune metro line extension opened for passengers on 20 December 2026 with 12 new stations.",
+      "publisher": "Transit Bulletin (Test Fixture)",
+      "canonical_url": "https://example.org/fixtures/metro-open",
+      "published_at": "2026-12-20T09:00:00Z",
+      "retrieved_at": "2026-12-25T16:03:36.975348+00:00",
+      "language": "en",
+      "source_family": "fixture_transit",
+      "origin": "local_fixture",
+      "retrieval_score": 17.4054,
+      "stance": "supports",
+      "duplicate_group": "dup_a19a5f191c07d3f5",
+      "is_primary_in_group": true,
+      "excluded_reason": null,
+      "structured_facts": {}
+    },
+    {
+      "id": "ev_4",
+      "source_id": "fix_conflict_b",
+      "passage_id": "fix_conflict_b_p1",
+      "title": "Audit report disputes solar subsidy amount",
+      "text": "The government did not announce a 500 crore solar subsidy program in Maharashtra on 10 November 2026; the allocation was 200 crore.",
+      "publisher": "Independent Audit B (Test Fixture)",
+      "canonical_url": "https://example.org/fixtures/solar-b",
+      "published_at": "2026-11-12T12:00:00Z",
+      "retrieved_at": "2026-12-25T16:03:36.974492+00:00",
+      "language": "en",
+      "source_family": "family_beta",
+      "origin": "local_fixture",
+      "retrieval_score": 0.3548,
+      "stance": "neutral",
+      "duplicate_group": "dup_7b07defd9bf1fef3",
+      "is_primary_in_group": true,
+      "excluded_reason": null,
+      "structured_facts": {}
+    },
+    {
+      "id": "ev_5",
+      "source_id": "fix_conflict_a",
+      "passage_id": "fix_conflict_a_p1",
+      "title": "Ministry statement on solar subsidy",
+      "text": "The government announced a 500 crore solar subsidy program in Maharashtra on 10 November 2026.",
+      "publisher": "Press Desk A (Test Fixture)",
+      "canonical_url": "https://example.org/fixtures/solar-a",
+      "published_at": "2026-11-10T12:00:00Z",
+      "retrieved_at": "2026-12-25T16:03:36.972740+00:00",
+      "language": "en",
+      "source_family": "family_alpha",
+      "origin": "local_fixture",
+      "retrieval_score": 0.4204,
+      "stance": "neutral",
+      "duplicate_group": "dup_f9280e8f096a0dcd",
+      "is_primary_in_group": true,
+      "excluded_reason": null,
+      "structured_facts": {}
+    },
+    {
+      "id": "ev_6",
+      "source_id": "fix_marathi_sample",
+      "passage_id": "fix_marathi_sample_p1",
+      "title": "पुणे मेट्रो विस्तार सुरू",
+      "text": "पुणे मेट्रोचा नवीन टप्पा 2026 मध्ये प्रवाशांसाठी सुरू करण्यात आला आणि १२ स्थानके सुरू झाली.",
+      "publisher": "Marathi Desk (Test Fixture)",
+      "canonical_url": "https://example.org/fixtures/pune-mr",
+      "published_at": "2026-12-20T14:00:00+05:30",
+      "retrieved_at": "2026-12-25T16:03:36.976956+00:00",
+      "language": "mr",
+      "source_family": "fixture_mr",
+      "origin": "local_fixture",
+      "retrieval_score": 0.3802,
+      "stance": "neutral",
+      "duplicate_group": "dup_989e94b0ed895894",
+      "is_primary_in_group": true,
+      "excluded_reason": null,
+      "structured_facts": {}
+    }
+  ],
+  "excluded_evidence": [
+    {
+      "id": "exc_1",
+      "source_id": "fix_nagpur_2026_future",
+      "passage_id": "fix_nagpur_2026_future_p1",
+      "title": "Post-cutoff report about Nagpur weather",
+      "text": "On 26 December 2026 officials confirmed dry weather across Nagpur with no flood recorded today.",
+      "publisher": "Future Wire (Test Fixture)",
+      "canonical_url": "https://example.org/fixtures/nagpur-future",
+      "published_at": "2026-12-26T09:00:00+05:30",
+      "retrieved_at": "2026-12-25T16:03:36.971873+00:00",
+      "language": "en",
+      "source_family": "fixture_future",
+      "origin": "local_fixture",
+      "retrieval_score": 3.2299,
+      "stance": "neutral",
+      "duplicate_group": "dup_85d0a5305dbd898f",
+      "is_primary_in_group": true,
+      "excluded_reason": "published_after_as_of_cutoff",
+      "structured_facts": {}
+    },
+    {
+      "id": "exc_2",
+      "source_id": "fix_nagpur_2026_future",
+      "passage_id": "fix_nagpur_2026_future_p1",
+      "title": "Post-cutoff report about Nagpur weather",
+      "text": "On 26 December 2026 officials confirmed dry weather across Nagpur with no flood recorded today.",
+      "publisher": "Future Wire (Test Fixture)",
+      "canonical_url": "https://example.org/fixtures/nagpur-future",
+      "published_at": "2026-12-26T09:00:00+05:30",
+      "retrieved_at": "2026-12-25T16:03:36.971873+00:00",
+      "language": "en",
+      "source_family": "fixture_future",
+      "origin": "local_fixture",
+      "retrieval_score": 1.9441,
+      "stance": "neutral",
+      "duplicate_group": "dup_85d0a5305dbd898f",
+      "is_primary_in_group": true,
+      "excluded_reason": "published_after_as_of_cutoff",
+      "structured_facts": {}
+    },
+    {
+      "id": "exc_3",
+      "source_id": "fix_conflict_a_reprint",
+      "passage_id": "fix_conflict_a_reprint_p1",
+      "title": "Syndicated copy: solar subsidy",
+      "text": "The government announced a 500 crore solar subsidy program in Maharashtra on 10 November 2026.",
+      "publisher": "Syndicate Mirror (Test Fixture)",
+      "canonical_url": "https://example.org/fixtures/solar-a-copy",
+      "published_at": "2026-11-10T13:00:00Z",
+      "retrieved_at": "2026-12-25T16:03:36.973627+00:00",
+      "language": "en",
+      "source_family": "family_alpha",
+      "origin": "local_fixture",
+      "retrieval_score": 0.4204,
+      "stance": "neutral",
+      "duplicate_group": "grp_solar_500",
+      "is_primary_in_group": false,
+      "excluded_reason": "duplicate_or_syndicated_copy",
+      "structured_facts": {}
+    }
+  ],
+  "summary": "Context: misleading. Claims (2): refuted=1, supported=1."
+}
