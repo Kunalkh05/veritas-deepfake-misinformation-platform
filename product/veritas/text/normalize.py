@@ -60,19 +60,40 @@ KNOWN_LOCATIONS = {
 }
 
 EVENT_TERMS = {
-    "flood": "flood", "floods": "flood", "flooding": "flood", "बाढ़": "flood", "पूर": "flood", "baadh": "flood",
-    "rain": "rain", "rainfall": "rain", "बारिश": "rain", "पाऊस": "rain", "baarish": "rain", "barish": "rain",
+    "flood": "flood", "floods": "flood", "flooding": "flood", "flooded": "flood",
+    "waterlogging": "flood", "waterlogged": "flood", "inundation": "flood",
+    "बाढ़": "flood", "पूर": "flood", "baadh": "flood", "जलभराव": "flood",
+    "rain": "rain", "rains": "rain", "raining": "rain", "rainfall": "rain",
+    "rainstorm": "rain", "downpour": "rain", "monsoon": "rain",
+    "बारिश": "rain", "पाऊस": "rain", "baarish": "rain", "barish": "rain",
     "earthquake": "earthquake", "भूकंप": "earthquake",
-    "fire": "fire", "आग": "fire",
-    "protest": "protest", "rally": "protest", "विरोध": "protest", "आंदोलन": "protest", "मोर्चा": "protest",
-    "election": "election", "चुनाव": "election", "निवडणूक": "election", "vote": "election",
+    "fire": "fire", "fires": "fire", "wildfire": "fire", "blaze": "fire", "आग": "fire",
+    "protest": "protest", "protests": "protest", "rally": "protest", "विरोध": "protest", "आंदोलन": "protest", "मोर्चा": "protest",
+    "election": "election", "elections": "election", "चुनाव": "election", "निवडणूक": "election", "vote": "election",
     "bridge collapse": "bridge_collapse", "collapse": "collapse", "कोसळला": "collapse", "गिरा": "collapse",
     "cyclone": "cyclone", "चक्रवात": "cyclone",
-    "train": "train_incident", "derail": "train_incident", "crash": "crash",
+    "train": "train_incident", "derail": "train_incident", "derailment": "train_incident", "crash": "crash",
     "vaccine": "vaccine", "vaccination": "vaccine", "टीका": "vaccine", "लस": "vaccine",
-    "subsidy": "policy", "announced": "announcement", "घोषणा": "announcement", "ban": "ban",
+    "subsidy": "policy", "announced": "announcement", "घोषणा": "announcement", "ban": "ban", "banned": "ban",
     "inflation": "economy", "budget": "economy", "gdp": "economy",
 }
+
+EVENT_COMPATIBILITY_GROUPS: tuple[frozenset[str], ...] = (
+    frozenset({"rain", "flood"}),
+)
+
+
+def events_compatible(claimed_events: list[str] | set[str], observed_event: str | None) -> bool:
+    """Return True if observed_event matches or is canonically compatible with any claimed event."""
+    if not observed_event:
+        return False
+    obs = observed_event.strip().lower()
+    c_set = {e.strip().lower() for e in claimed_events if e and e.strip()}
+    if not obs or not c_set:
+        return False
+    if obs in c_set:
+        return True
+    return any(obs in grp and bool(c_set & grp) for grp in EVENT_COMPATIBILITY_GROUPS)
 
 
 def normalize_unicode(text: str) -> str:
@@ -150,7 +171,11 @@ def extract_events(text: str) -> list[str]:
     norm = normalize_unicode(text).lower()
     found: list[str] = []
     for k, canonical in EVENT_TERMS.items():
-        if k in norm and canonical not in found:
+        if k.isascii():
+            matched = bool(re.search(rf"\b{re.escape(k)}\b", norm))
+        else:
+            matched = k in norm
+        if matched and canonical not in found:
             found.append(canonical)
     return found
 

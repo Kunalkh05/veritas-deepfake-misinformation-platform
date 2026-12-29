@@ -1,6 +1,7 @@
 """Unified Veritas Engine: single inference path used by Python SDK, CLI, FastAPI service, and worker."""
 from __future__ import annotations
 
+import os
 import time
 import uuid
 from pathlib import Path
@@ -34,7 +35,7 @@ from veritas.text.claims import extract_claims
 from veritas.verification.context import evaluate_context
 from veritas.verification.entailment import verify_claim_against_evidence
 from veritas.verification.explain import build_claim_explanation
-from veritas.verification.fusion import apply_fusion_policy
+from veritas.verification.fusion import VALID_POLICY_NAMES, evaluate_fusion_decision
 
 FIXTURE_CORPUS_PATH = Path(__file__).resolve().parent / "fixtures" / "test_corpus.jsonl"
 
@@ -66,8 +67,12 @@ class Engine:
         verifier: Verifier | None = None,
         enable_ocr: bool = True,
         enable_asr: bool = False,
+        model_profile: str | None = None,
     ) -> None:
         self.settings = settings or Settings.from_env()
+        self.model_profile = (
+            model_profile or os.environ.get("VERITAS_MODEL_PROFILE") or "own_weights"
+        ).strip().lower()
         self.store = store or VeritasStore(self.settings.db_path)
         self.registry = registry or self._build_default_registry()
         self.retriever = BM25EvidenceProvider(self.store)
@@ -83,6 +88,7 @@ class Engine:
             model_dir=self.settings.model_dir,
             memory_budget_mb=self.settings.memory_budget_mb,
             offline_only=self.settings.is_offline,
+            model_profile=self.model_profile,
         )
         reg.register(
             AssetManifest(
@@ -102,6 +108,7 @@ class Engine:
                 decision_thresholds={"manipulation_indicated": 0.5},
                 estimated_memory_mb=64,
                 local_only_allowed=True,
+                weight_origin="own_weights",
             ),
             loader=self._load_image_cnn,
             make_active=True,
@@ -124,6 +131,7 @@ class Engine:
                 decision_thresholds={"manipulation_indicated": 0.5},
                 estimated_memory_mb=64,
                 local_only_allowed=True,
+                weight_origin="own_weights",
             ),
             loader=self._load_video_head,
             make_active=True,
@@ -146,6 +154,7 @@ class Engine:
                 decision_thresholds={"manipulation_indicated": 0.5},
                 estimated_memory_mb=64,
                 local_only_allowed=True,
+                weight_origin="own_weights",
             ),
             loader=self._load_audio_cnn,
             make_active=True,
@@ -169,6 +178,7 @@ class Engine:
                 decision_thresholds={"neural_override": 0.72},
                 estimated_memory_mb=64,
                 local_only_allowed=True,
+                weight_origin="own_weights",
             ),
             loader=self._load_text_verifier,
             make_active=True,
@@ -291,7 +301,7 @@ class Engine:
         t_total = time.perf_counter()
         req_id = f"req_{uuid.uuid4().hex[:12]}"
         policy = fusion_policy or self.settings.fusion_policy
-        if policy not in ("evidence_only", "always_included", "relevance_gated"):
+        if policy not in VALID_POLICY_NAMES:
             policy = "evidence_only"
 
         modules: list[ModuleState] = []
@@ -580,6 +590,7 @@ class Engine:
         all_excluded: list[EvidenceItem] = []
         seen_ev_keys: dict[tuple[str, str], EvidenceItem] = {}
 
+        staged_claims: list[tuple[ClaimReport, list[EvidenceItem], Any, str]] = []
         for cl in claims:
             acc, exc = self.retriever.retrieve(
                 cl.text,
@@ -608,20 +619,36 @@ class Engine:
                 cl, local_ev, verifier=verifier, as_of=as_of
             )
             cl.evidence_only_verdict = ev_verdict
+            cl.verdict = ev_verdict
             cl.evidence_ids = cited_ids
             cl.conflicting_evidence_ids = conflict_ids
-            # Note: context evaluated after claims, pass current provenance context hint
-            ctx_hint = "misleading" if provenance_matches else "insufficient_evidence"
-            final_verdict, path = apply_fusion_policy(policy, cl, ev_verdict, media_report.tracks, ctx_hint)
-            cl.verdict = final_verdict
+            staged_claims.append((cl, local_ev, ev_verdict, base_note))
+
+        # Evaluate real context status before fusion (using evidence-only claim verdicts)
+        # so apply_fusion_policy receives accurate context signals instead of a coarse hint.
+        prelim_context = evaluate_context(
+            media_present=media_report.present,
+            caption=active_caption,
+            as_of=as_of,
+            provenance_matches=provenance_matches,
+            claims=claims,
+            evidence=all_evidence,
+            fusion_policy=policy,
+        )
+
+        for cl, local_ev, ev_verdict, base_note in staged_claims:
+            decision = evaluate_fusion_decision(
+                policy, cl, ev_verdict, media_report.tracks, prelim_context.status
+            )
+            cl.verdict = decision.verdict
             cl.fusion_policy_applied = policy
-            cl.fusion_decision_path = path
+            cl.fusion_decision_path = decision.decision_path
             ev_map = {e.id: e for e in local_ev}
-            cl.explanation = build_claim_explanation(cl, ev_map, base_note, path)
+            cl.explanation = build_claim_explanation(cl, ev_map, base_note, decision.decision_path)
 
         timings["verification_ms"] = round((time.perf_counter() - t_txt) * 1000, 2)
 
-        # ---- 3. Context assessment ----
+        # ---- 3. Context assessment (synchronized with final claim verdicts) ----
         context_report = evaluate_context(
             media_present=media_report.present,
             caption=active_caption,

@@ -1,0 +1,90 @@
+{
+  "task": "image",
+  "description": "Predeclared bounded candidate space (6 candidates max) for camera-vs-synthetic image forensics on MacBook M1 8 GiB.",
+  "budget": {
+    "max_candidates": 6,
+    "max_epochs": 12,
+    "early_stop_patience": 3,
+    "seeds": [17, 43, 89]
+  },
+  "candidates": [
+    {
+      "name": "mb_rgb_only",
+      "arch": "multibranch",
+      "use_fft": false,
+      "use_highpass": false,
+      "feat_dim": 32,
+      "dropout": 0.2,
+      "input_size": 64,
+      "lr": 0.003,
+      "weight_decay": 0.0001,
+      "label_smoothing": 0.0,
+      "augment": true
+    },
+    {
+      "name": "mb_rgb_fft",
+      "arch": "multibranch",
+      "use_fft": true,
+      "use_highpass": false,
+      "feat_dim": 32,
+      "dropout": 0.2,
+      "input_size": 64,
+      "lr": 0.003,
+      "weight_decay": 0.0001,
+      "label_smoothing": 0.0,
+      "augment": true
+    },
+    {
+      "name": "mb_rgb_fft_hp",
+      "arch": "multibranch",
+      "use_fft": true,
+      "use_highpass": true,
+      "feat_dim": 32,
+      "dropout": 0.2,
+      "input_size": 64,
+      "lr": 0.003,
+      "weight_decay": 0.0001,
+      "label_smoothing": 0.0,
+      "augment": true
+    },
+    {
+      "name": "dw_rgb_only",
+      "arch": "depthwise",
+      "use_fft": false,
+      "use_highpass": false,
+      "base_channels": 24,
+      "dropout": 0.25,
+      "input_size": 64,
+      "lr": 0.002,
+      "weight_decay": 0.0005,
+      "label_smoothing": 0.02,
+      "augment": true
+    },
+    {
+      "name": "dw_rgb_fft_hp",
+      "arch": "depthwise",
+      "use_fft": true,
+      "use_highpass": true,
+      "base_channels": 24,
+      "dropout": 0.25,
+      "input_size": 64,
+      "lr": 0.002,
+      "weight_decay": 0.0005,
+      "label_smoothing": 0.02,
+      "augment": true
+    },
+    {
+      "name": "dw_rgb_fft_hp_128",
+      "arch": "depthwise",
+      "use_fft": true,
+      "use_highpass": true,
+      "base_channels": 32,
+      "dropout": 0.25,
+      "input_size": 128,
+      "lr": 0.0015,
+      "weight_decay": 0.0005,
+      "label_smoothing": 0.02,
+      "augment": true
+    }
+  ]
+}

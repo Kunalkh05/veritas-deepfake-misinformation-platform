@@ -1,0 +1,29 @@
+{
+  "name": "audio_c1_spec_cnn",
+  "revision": "1.0.0",
+  "arch": "spectrogram_cnn",
+  "model_kwargs": {
+    "num_classes": 2,
+    "in_channels": 1,
+    "dropout": 0.2
+  },
+  "feature_config": {
+    "feature_type": "log_mel",
+    "n_mels": 40,
+    "max_frames": 128,
+    "n_fft": 512,
+    "hop_length": 160
+  },
+  "chunk_config": {
+    "enabled": false,
+    "aggregation": "mean"
+  },
+  "max_duration_sec": 12.0,
+  "batch_size": 16,
+  "lr": 0.002,
+  "weight_decay": 0.0001,
+  "max_epochs": 12,
+  "early_stop_patience": 3,
+  "spec_aug_prob": 0.0,
+  "use_class_weights": true
+}

@@ -1,0 +1,1142 @@
+{
+  "selected_candidate": "audio_c2_dw_res_mel",
+  "selection_split": "dev",
+  "dev_candidates_seed17": {
+    "audio_c1_spec_cnn": {
+      "arch": "spectrogram_cnn",
+      "params": 4914,
+      "best_epoch": 6,
+      "temperature": 0.75,
+      "threshold": 0.5,
+      "dev": {
+        "n": 453,
+        "correct": 349,
+        "accuracy": 0.7704,
+        "balanced_accuracy": 0.763,
+        "macro_f1": 0.765,
+        "majority_baseline": 0.5585,
+        "class_counts": {
+          "bona_fide": 253,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.8261,
+          "spoof": 0.7
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 209,
+            "spoof": 44
+          },
+          "spoof": {
+            "spoof": 140,
+            "bona_fide": 60
+          }
+        },
+        "threshold": 0.5,
+        "wilson95": [
+          0.7295,
+          0.8068
+        ],
+        "brier": 0.1698,
+        "ece": 0.1092,
+        "eer": 0.2529,
+        "roc_auc": 0.8381,
+        "pr_auc": 0.842,
+        "cluster_bootstrap95": [
+          0.5713,
+          0.8548
+        ]
+      },
+      "calibration": {
+        "n": 323,
+        "correct": 229,
+        "accuracy": 0.709,
+        "balanced_accuracy": 0.7025,
+        "macro_f1": 0.6951,
+        "majority_baseline": 0.517,
+        "class_counts": {
+          "bona_fide": 167,
+          "spoof": 156
+        },
+        "recall": {
+          "bona_fide": 0.8922,
+          "spoof": 0.5128
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 149,
+            "spoof": 18
+          },
+          "spoof": {
+            "bona_fide": 76,
+            "spoof": 80
+          }
+        },
+        "threshold": 0.5,
+        "wilson95": [
+          0.6572,
+          0.7558
+        ],
+        "brier": 0.2051,
+        "ece": 0.0794,
+        "eer": 0.3095,
+        "roc_auc": 0.7556,
+        "pr_auc": 0.7917
+      }
+    },
+    "audio_c2_dw_res_mel": {
+      "arch": "dw_res_cnn",
+      "params": 58784,
+      "best_epoch": 6,
+      "temperature": 1.25,
+      "threshold": 0.64,
+      "dev": {
+        "n": 453,
+        "correct": 392,
+        "accuracy": 0.8653,
+        "balanced_accuracy": 0.859,
+        "macro_f1": 0.862,
+        "majority_baseline": 0.5585,
+        "class_counts": {
+          "bona_fide": 253,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.913,
+          "spoof": 0.805
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 231,
+            "spoof": 22
+          },
+          "spoof": {
+            "spoof": 161,
+            "bona_fide": 39
+          }
+        },
+        "threshold": 0.64,
+        "wilson95": [
+          0.8308,
+          0.8937
+        ],
+        "brier": 0.1201,
+        "ece": 0.0855,
+        "eer": 0.163,
+        "roc_auc": 0.9132,
+        "pr_auc": 0.9175,
+        "cluster_bootstrap95": [
+          0.6702,
+          0.9502
+        ]
+      },
+      "calibration": {
+        "n": 323,
+        "correct": 253,
+        "accuracy": 0.7833,
+        "balanced_accuracy": 0.7771,
+        "macro_f1": 0.7735,
+        "majority_baseline": 0.517,
+        "class_counts": {
+          "bona_fide": 167,
+          "spoof": 156
+        },
+        "recall": {
+          "bona_fide": 0.9581,
+          "spoof": 0.5962
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 160,
+            "spoof": 7
+          },
+          "spoof": {
+            "bona_fide": 63,
+            "spoof": 93
+          }
+        },
+        "threshold": 0.64,
+        "wilson95": [
+          0.7352,
+          0.8247
+        ],
+        "brier": 0.1263,
+        "ece": 0.1028,
+        "eer": 0.161,
+        "roc_auc": 0.9218,
+        "pr_auc": 0.9091
+      }
+    },
+    "audio_c3_dual_spec": {
+      "arch": "dual_spec_cnn",
+      "params": 14722,
+      "best_epoch": 6,
+      "temperature": 1.2,
+      "threshold": 0.64,
+      "dev": {
+        "n": 453,
+        "correct": 375,
+        "accuracy": 0.8278,
+        "balanced_accuracy": 0.8102,
+        "macro_f1": 0.8168,
+        "majority_baseline": 0.5585,
+        "class_counts": {
+          "bona_fide": 253,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.9605,
+          "spoof": 0.66
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 243,
+            "spoof": 10
+          },
+          "spoof": {
+            "spoof": 132,
+            "bona_fide": 68
+          }
+        },
+        "threshold": 0.64,
+        "wilson95": [
+          0.7903,
+          0.8598
+        ],
+        "brier": 0.1611,
+        "ece": 0.1661,
+        "eer": 0.1943,
+        "roc_auc": 0.8784,
+        "pr_auc": 0.8736,
+        "cluster_bootstrap95": [
+          0.6547,
+          0.8988
+        ]
+      },
+      "calibration": {
+        "n": 323,
+        "correct": 179,
+        "accuracy": 0.5542,
+        "balanced_accuracy": 0.5404,
+        "macro_f1": 0.4564,
+        "majority_baseline": 0.517,
+        "class_counts": {
+          "bona_fide": 167,
+          "spoof": 156
+        },
+        "recall": {
+          "bona_fide": 0.9461,
+          "spoof": 0.1346
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 158,
+            "spoof": 9
+          },
+          "spoof": {
+            "bona_fide": 135,
+            "spoof": 21
+          }
+        },
+        "threshold": 0.64,
+        "wilson95": [
+          0.4997,
+          0.6074
+        ],
+        "brier": 0.188,
+        "ece": 0.184,
+        "eer": 0.2044,
+        "roc_auc": 0.8496,
+        "pr_auc": 0.7457
+      }
+    },
+    "audio_c4_dw_res_3ch": {
+      "arch": "dw_res_cnn",
+      "params": 59216,
+      "best_epoch": 7,
+      "temperature": 0.85,
+      "threshold": 0.49,
+      "dev": {
+        "n": 453,
+        "correct": 385,
+        "accuracy": 0.8499,
+        "balanced_accuracy": 0.8499,
+        "macro_f1": 0.8484,
+        "majority_baseline": 0.5585,
+        "class_counts": {
+          "bona_fide": 253,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.8498,
+          "spoof": 0.85
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 215,
+            "spoof": 38
+          },
+          "spoof": {
+            "spoof": 170,
+            "bona_fide": 30
+          }
+        },
+        "threshold": 0.49,
+        "wilson95": [
+          0.8141,
+          0.8798
+        ],
+        "brier": 0.1217,
+        "ece": 0.0807,
+        "eer": 0.1501,
+        "roc_auc": 0.9018,
+        "pr_auc": 0.8833,
+        "cluster_bootstrap95": [
+          0.8052,
+          0.8772
+        ]
+      },
+      "calibration": {
+        "n": 323,
+        "correct": 293,
+        "accuracy": 0.9071,
+        "balanced_accuracy": 0.9051,
+        "macro_f1": 0.9064,
+        "majority_baseline": 0.517,
+        "class_counts": {
+          "bona_fide": 167,
+          "spoof": 156
+        },
+        "recall": {
+          "bona_fide": 0.9641,
+          "spoof": 0.8462
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 161,
+            "spoof": 6
+          },
+          "spoof": {
+            "bona_fide": 24,
+            "spoof": 132
+          }
+        },
+        "threshold": 0.49,
+        "wilson95": [
+          0.8705,
+          0.9342
+        ],
+        "brier": 0.0634,
+        "ece": 0.0504,
+        "eer": 0.0806,
+        "roc_auc": 0.9734,
+        "pr_auc": 0.9767
+      }
+    },
+    "audio_c5_dw_res_mel_wide": {
+      "arch": "dw_res_cnn",
+      "params": 102602,
+      "best_epoch": 7,
+      "temperature": 0.8,
+      "threshold": 0.79,
+      "dev": {
+        "n": 453,
+        "correct": 384,
+        "accuracy": 0.8477,
+        "balanced_accuracy": 0.8422,
+        "macro_f1": 0.8444,
+        "majority_baseline": 0.5585,
+        "class_counts": {
+          "bona_fide": 253,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.8893,
+          "spoof": 0.795
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 225,
+            "spoof": 28
+          },
+          "spoof": {
+            "bona_fide": 41,
+            "spoof": 159
+          }
+        },
+        "threshold": 0.79,
+        "wilson95": [
+          0.8117,
+          0.8778
+        ],
+        "brier": 0.1474,
+        "ece": 0.1447,
+        "eer": 0.17,
+        "roc_auc": 0.9095,
+        "pr_auc": 0.9113,
+        "cluster_bootstrap95": [
+          0.6774,
+          0.9176
+        ]
+      },
+      "calibration": {
+        "n": 323,
+        "correct": 261,
+        "accuracy": 0.808,
+        "balanced_accuracy": 0.8023,
+        "macro_f1": 0.8005,
+        "majority_baseline": 0.517,
+        "class_counts": {
+          "bona_fide": 167,
+          "spoof": 156
+        },
+        "recall": {
+          "bona_fide": 0.9701,
+          "spoof": 0.6346
+        },
+        "confusion": {
+          "bona_fide": {
+            "spoof": 5,
+            "bona_fide": 162
+          },
+          "spoof": {
+            "bona_fide": 57,
+            "spoof": 99
+          }
+        },
+        "threshold": 0.79,
+        "wilson95": [
+          0.7616,
+          0.8473
+        ],
+        "brier": 0.0958,
+        "ece": 0.0472,
+        "eer": 0.1394,
+        "roc_auc": 0.9498,
+        "pr_auc": 0.9458
+      }
+    },
+    "audio_c6_dw_res_3ch_wide": {
+      "arch": "dw_res_cnn",
+      "params": 102890,
+      "best_epoch": 7,
+      "temperature": 1.45,
+      "threshold": 0.54,
+      "dev": {
+        "n": 453,
+        "correct": 365,
+        "accuracy": 0.8057,
+        "balanced_accuracy": 0.7936,
+        "macro_f1": 0.7979,
+        "majority_baseline": 0.5585,
+        "class_counts": {
+          "bona_fide": 253,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.8972,
+          "spoof": 0.69
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 227,
+            "spoof": 26
+          },
+          "spoof": {
+            "spoof": 138,
+            "bona_fide": 62
+          }
+        },
+        "threshold": 0.54,
+        "wilson95": [
+          0.7668,
+          0.8395
+        ],
+        "brier": 0.1495,
+        "ece": 0.05,
+        "eer": 0.2162,
+        "roc_auc": 0.8508,
+        "pr_auc": 0.8326,
+        "cluster_bootstrap95": [
+          0.6195,
+          0.8875
+        ]
+      },
+      "calibration": {
+        "n": 323,
+        "correct": 265,
+        "accuracy": 0.8204,
+        "balanced_accuracy": 0.8145,
+        "macro_f1": 0.8129,
+        "majority_baseline": 0.517,
+        "class_counts": {
+          "bona_fide": 167,
+          "spoof": 156
+        },
+        "recall": {
+          "bona_fide": 0.988,
+          "spoof": 0.641
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 165,
+            "spoof": 2
+          },
+          "spoof": {
+            "bona_fide": 56,
+            "spoof": 100
+          }
+        },
+        "threshold": 0.54,
+        "wilson95": [
+          0.7749,
+          0.8584
+        ],
+        "brier": 0.1293,
+        "ece": 0.1403,
+        "eer": 0.124,
+        "roc_auc": 0.9334,
+        "pr_auc": 0.9449
+      }
+    }
+  },
+  "selected_multiseed": {
+    "17": {
+      "checkpoint": "product/.cache/audio_runs/audio_c2_dw_res_mel_s17/model_seed17.pt",
+      "checkpoint_sha256": "b64572b2d5d94dc2eee777d3b8c9d87e08b7a56417099bb2d13cfbcd3caaae41",
+      "temperature": 1.25,
+      "threshold": 0.64,
+      "best_epoch": 6,
+      "dev": {
+        "n": 453,
+        "correct": 392,
+        "accuracy": 0.8653,
+        "balanced_accuracy": 0.859,
+        "macro_f1": 0.862,
+        "majority_baseline": 0.5585,
+        "class_counts": {
+          "bona_fide": 253,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.913,
+          "spoof": 0.805
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 231,
+            "spoof": 22
+          },
+          "spoof": {
+            "spoof": 161,
+            "bona_fide": 39
+          }
+        },
+        "threshold": 0.64,
+        "wilson95": [
+          0.8308,
+          0.8937
+        ],
+        "brier": 0.1201,
+        "ece": 0.0855,
+        "eer": 0.163,
+        "roc_auc": 0.9132,
+        "pr_auc": 0.9175,
+        "cluster_bootstrap95": [
+          0.6702,
+          0.9502
+        ]
+      },
+      "test": {
+        "n": 458,
+        "correct": 353,
+        "accuracy": 0.7707,
+        "balanced_accuracy": 0.7538,
+        "macro_f1": 0.758,
+        "majority_baseline": 0.5633,
+        "class_counts": {
+          "bona_fide": 258,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.8876,
+          "spoof": 0.62
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 229,
+            "spoof": 29
+          },
+          "spoof": {
+            "spoof": 124,
+            "bona_fide": 76
+          }
+        },
+        "threshold": 0.64,
+        "wilson95": [
+          0.7301,
+          0.8069
+        ],
+        "brier": 0.1447,
+        "ece": 0.0299,
+        "eer": 0.216,
+        "roc_auc": 0.8731,
+        "pr_auc": 0.8454,
+        "cluster_bootstrap95": [
+          0.6809,
+          1.0
+        ]
+      },
+      "external_dfadd": {
+        "n": 1050,
+        "correct": 765,
+        "accuracy": 0.7286,
+        "balanced_accuracy": 0.784,
+        "macro_f1": 0.7165,
+        "majority_baseline": 0.7143,
+        "class_counts": {
+          "spoof": 750,
+          "bona_fide": 300
+        },
+        "recall": {
+          "bona_fide": 0.9133,
+          "spoof": 0.6547
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 274,
+            "spoof": 26
+          },
+          "spoof": {
+            "spoof": 491,
+            "bona_fide": 259
+          }
+        },
+        "threshold": 0.64,
+        "wilson95": [
+          0.7009,
+          0.7546
+        ],
+        "brier": 0.1517,
+        "ece": 0.1321,
+        "eer": 0.223,
+        "roc_auc": 0.8647,
+        "pr_auc": 0.9434
+      },
+      "robustness_test_160": {
+        "clean": {
+          "n": 160,
+          "correct": 120,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7432,
+          "majority_baseline": 0.5,
+          "class_counts": {
+            "bona_fide": 80,
+            "spoof": 80
+          },
+          "recall": {
+            "bona_fide": 0.9125,
+            "spoof": 0.5875
+          },
+          "confusion": {
+            "bona_fide": {
+              "bona_fide": 73,
+              "spoof": 7
+            },
+            "spoof": {
+              "spoof": 47,
+              "bona_fide": 33
+            }
+          },
+          "threshold": 0.64,
+          "wilson95": [
+            0.6776,
+            0.8107
+          ],
+          "brier": 0.1415,
+          "ece": 0.0522,
+          "eer": 0.2313,
+          "roc_auc": 0.8825,
+          "pr_auc": 0.8814,
+          "errors": 0,
+          "condition": "clean"
+        },
+        "noise_20db": {
+          "n": 160,
+          "correct": 120,
+          "accuracy": 0.75,
+          "balanced_accuracy": 0.75,
+          "macro_f1": 0.7382,
+          "majority_baseline": 0.5,
+          "class_counts": {
+            "bona_fide": 80,
+            "spoof": 80
+          },
+          "recall": {
+            "bona_fide": 0.9625,
+            "spoof": 0.5375
+          },
+          "confusion": {
+            "bona_fide": {
+              "bona_fide": 77,
+              "spoof": 3
+            },
+            "spoof": {
+              "spoof": 43,
+              "bona_fide": 37
+            }
+          },
+          "threshold": 0.64,
+          "wilson95": [
+            0.6776,
+            0.8107
+          ],
+          "brier": 0.1295,
+          "ece": 0.0967,
+          "eer": 0.1625,
+          "roc_auc": 0.9177,
+          "pr_auc": 0.9199,
+          "errors": 0,
+          "condition": "noise_20db"
+        },
+        "noise_10db": {
+          "n": 160,
+          "correct": 73,
+          "accuracy": 0.4562,
+          "balanced_accuracy": 0.4562,
+          "macro_f1": 0.3133,
+          "majority_baseline": 0.5,
+          "class_counts": {
+            "bona_fide": 80,
+            "spoof": 80
+          },
+          "recall": {
+            "bona_fide": 0.9125,
+            "spoof": 0.0
+          },
+          "confusion": {
+            "bona_fide": {
+              "bona_fide": 73,
+              "spoof": 7
+            },
+            "spoof": {
+              "bona_fide": 80
+            }
+          },
+          "threshold": 0.64,
+          "wilson95": [
+            0.381,
+            0.5336
+          ],
+          "brier": 0.4428,
+          "ece": 0.5022,
+          "eer": 0.7875,
+          "roc_auc": 0.1542,
+          "pr_auc": 0.3366,
+          "errors": 0,
+          "condition": "noise_10db"
+        },
+        "silence_pad_0.5s": {
+          "n": 160,
+          "correct": 114,
+          "accuracy": 0.7125,
+          "balanced_accuracy": 0.7125,
+          "macro_f1": 0.6933,
+          "majority_baseline": 0.5,
+          "class_counts": {
+            "bona_fide": 80,
+            "spoof": 80
+          },
+          "recall": {
+            "bona_fide": 0.9625,
+            "spoof": 0.4625
+          },
+          "confusion": {
+            "bona_fide": {
+              "bona_fide": 77,
+              "spoof": 3
+            },
+            "spoof": {
+              "spoof": 37,
+              "bona_fide": 43
+            }
+          },
+          "threshold": 0.64,
+          "wilson95": [
+            0.638,
+            0.777
+          ],
+          "brier": 0.1571,
+          "ece": 0.1034,
+          "eer": 0.225,
+          "roc_auc": 0.8716,
+          "pr_auc": 0.8772,
+          "errors": 0,
+          "condition": "silence_pad_0.5s"
+        },
+        "gain_minus_12db": {
+          "n": 160,
+          "correct": 80,
+          "accuracy": 0.5,
+          "balanced_accuracy": 0.5,
+          "macro_f1": 0.3639,
+          "majority_baseline": 0.5,
+          "class_counts": {
+            "bona_fide": 80,
+            "spoof": 80
+          },
+          "recall": {
+            "bona_fide": 0.9625,
+            "spoof": 0.0375
+          },
+          "confusion": {
+            "bona_fide": {
+              "bona_fide": 77,
+              "spoof": 3
+            },
+            "spoof": {
+              "bona_fide": 77,
+              "spoof": 3
+            }
+          },
+          "threshold": 0.64,
+          "wilson95": [
+            0.4234,
+            0.5766
+          ],
+          "brier": 0.3057,
+          "ece": 0.2465,
+          "eer": 0.4875,
+          "roc_auc": 0.5486,
+          "pr_auc": 0.5268,
+          "errors": 0,
+          "condition": "gain_minus_12db"
+        },
+        "mp3_64k": {
+          "n": 160,
+          "correct": 116,
+          "accuracy": 0.725,
+          "balanced_accuracy": 0.725,
+          "macro_f1": 0.7163,
+          "majority_baseline": 0.5,
+          "class_counts": {
+            "bona_fide": 80,
+            "spoof": 80
+          },
+          "recall": {
+            "bona_fide": 0.9,
+            "spoof": 0.55
+          },
+          "confusion": {
+            "bona_fide": {
+              "bona_fide": 72,
+              "spoof": 8
+            },
+            "spoof": {
+              "spoof": 44,
+              "bona_fide": 36
+            }
+          },
+          "threshold": 0.64,
+          "wilson95": [
+            0.6511,
+            0.7883
+          ],
+          "brier": 0.1471,
+          "ece": 0.0682,
+          "eer": 0.1938,
+          "roc_auc": 0.8738,
+          "pr_auc": 0.871,
+          "errors": 0,
+          "condition": "mp3_64k"
+        },
+        "opus_32k": {
+          "n": 160,
+          "correct": 113,
+          "accuracy": 0.7063,
+          "balanced_accuracy": 0.7063,
+          "macro_f1": 0.7001,
+          "majority_baseline": 0.5,
+          "class_counts": {
+            "bona_fide": 80,
+            "spoof": 80
+          },
+          "recall": {
+            "bona_fide": 0.85,
+            "spoof": 0.5625
+          },
+          "confusion": {
+            "bona_fide": {
+              "bona_fide": 68,
+              "spoof": 12
+            },
+            "spoof": {
+              "spoof": 45,
+              "bona_fide": 35
+            }
+          },
+          "threshold": 0.64,
+          "wilson95": [
+            0.6315,
+            0.7713
+          ],
+          "brier": 0.1546,
+          "ece": 0.0637,
+          "eer": 0.25,
+          "roc_auc": 0.8562,
+          "pr_auc": 0.849,
+          "errors": 0,
+          "condition": "opus_32k"
+        }
+      }
+    },
+    "43": {
+      "checkpoint": ".cache/audio_runs/audio_c2_dw_res_mel_s43/model_seed43.pt",
+      "checkpoint_sha256": "7eca938e5f783e9763a48d96b94adb01937236388d98724179dbd1c58c532e1a",
+      "temperature": 1.15,
+      "threshold": 0.76,
+      "best_epoch": 10,
+      "dev": {
+        "n": 453,
+        "correct": 397,
+        "accuracy": 0.8764,
+        "balanced_accuracy": 0.8741,
+        "macro_f1": 0.8745,
+        "majority_baseline": 0.5585,
+        "class_counts": {
+          "bona_fide": 253,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.8933,
+          "spoof": 0.855
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 226,
+            "spoof": 27
+          },
+          "spoof": {
+            "spoof": 171,
+            "bona_fide": 29
+          }
+        },
+        "threshold": 0.76,
+        "wilson95": [
+          0.8429,
+          0.9036
+        ],
+        "brier": 0.1055,
+        "ece": 0.0846,
+        "eer": 0.1392,
+        "roc_auc": 0.9341,
+        "pr_auc": 0.9289,
+        "cluster_bootstrap95": [
+          0.7077,
+          0.9446
+        ]
+      },
+      "test": {
+        "n": 458,
+        "correct": 388,
+        "accuracy": 0.8472,
+        "balanced_accuracy": 0.8447,
+        "macro_f1": 0.8447,
+        "majority_baseline": 0.5633,
+        "class_counts": {
+          "bona_fide": 258,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.8643,
+          "spoof": 0.825
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 223,
+            "spoof": 35
+          },
+          "spoof": {
+            "bona_fide": 35,
+            "spoof": 165
+          }
+        },
+        "threshold": 0.76,
+        "wilson95": [
+          0.8113,
+          0.8772
+        ],
+        "brier": 0.1081,
+        "ece": 0.0804,
+        "eer": 0.1506,
+        "roc_auc": 0.937,
+        "pr_auc": 0.9183,
+        "cluster_bootstrap95": [
+          0.7372,
+          0.9918
+        ]
+      },
+      "external_dfadd": {
+        "n": 1050,
+        "correct": 573,
+        "accuracy": 0.5457,
+        "balanced_accuracy": 0.655,
+        "macro_f1": 0.5454,
+        "majority_baseline": 0.7143,
+        "class_counts": {
+          "spoof": 750,
+          "bona_fide": 300
+        },
+        "recall": {
+          "bona_fide": 0.91,
+          "spoof": 0.4
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 273,
+            "spoof": 27
+          },
+          "spoof": {
+            "bona_fide": 450,
+            "spoof": 300
+          }
+        },
+        "threshold": 0.76,
+        "wilson95": [
+          0.5155,
+          0.5756
+        ],
+        "brier": 0.285,
+        "ece": 0.2489,
+        "eer": 0.3593,
+        "roc_auc": 0.7083,
+        "pr_auc": 0.8706
+      }
+    },
+    "89": {
+      "checkpoint": ".cache/audio_runs/audio_c2_dw_res_mel_s89/model_seed89.pt",
+      "checkpoint_sha256": "aa05cf53a85c62a6e0c65dbac19d2826e5d02df13839e7dd72a7134e828e71ff",
+      "temperature": 1.45,
+      "threshold": 0.51,
+      "best_epoch": 8,
+      "dev": {
+        "n": 453,
+        "correct": 387,
+        "accuracy": 0.8543,
+        "balanced_accuracy": 0.8481,
+        "macro_f1": 0.8508,
+        "majority_baseline": 0.5585,
+        "class_counts": {
+          "bona_fide": 253,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.9012,
+          "spoof": 0.795
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 228,
+            "spoof": 25
+          },
+          "spoof": {
+            "spoof": 159,
+            "bona_fide": 41
+          }
+        },
+        "threshold": 0.51,
+        "wilson95": [
+          0.8188,
+          0.8838
+        ],
+        "brier": 0.1116,
+        "ece": 0.0407,
+        "eer": 0.1655,
+        "roc_auc": 0.9117,
+        "pr_auc": 0.9134,
+        "cluster_bootstrap95": [
+          0.698,
+          0.9231
+        ]
+      },
+      "test": {
+        "n": 458,
+        "correct": 400,
+        "accuracy": 0.8734,
+        "balanced_accuracy": 0.873,
+        "macro_f1": 0.8717,
+        "majority_baseline": 0.5633,
+        "class_counts": {
+          "bona_fide": 258,
+          "spoof": 200
+        },
+        "recall": {
+          "bona_fide": 0.876,
+          "spoof": 0.87
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 226,
+            "spoof": 32
+          },
+          "spoof": {
+            "bona_fide": 26,
+            "spoof": 174
+          }
+        },
+        "threshold": 0.51,
+        "wilson95": [
+          0.8398,
+          0.9007
+        ],
+        "brier": 0.0947,
+        "ece": 0.0615,
+        "eer": 0.1328,
+        "roc_auc": 0.9405,
+        "pr_auc": 0.8997,
+        "cluster_bootstrap95": [
+          0.8052,
+          0.9819
+        ]
+      },
+      "external_dfadd": {
+        "n": 1050,
+        "correct": 536,
+        "accuracy": 0.5105,
+        "balanced_accuracy": 0.6413,
+        "macro_f1": 0.51,
+        "majority_baseline": 0.7143,
+        "class_counts": {
+          "spoof": 750,
+          "bona_fide": 300
+        },
+        "recall": {
+          "bona_fide": 0.9467,
+          "spoof": 0.336
+        },
+        "confusion": {
+          "bona_fide": {
+            "bona_fide": 284,
+            "spoof": 16
+          },
+          "spoof": {
+            "bona_fide": 498,
+            "spoof": 252
+          }
+        },
+        "threshold": 0.51,
+        "wilson95": [
+          0.4803,
+          0.5406
+        ],
+        "brier": 0.3213,
+        "ece": 0.3492,
+        "eer": 0.4067,
+        "roc_auc": 0.6714,
+        "pr_auc": 0.8572
+      }
+    }
+  }
+}

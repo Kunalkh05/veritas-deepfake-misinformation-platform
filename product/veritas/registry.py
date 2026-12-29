@@ -1,4 +1,4 @@
-"""Explicit model registry, asset manifest validation, lazy loading, and rollback."""
+"""Explicit model registry, asset manifest validation, strict profile gating, lazy loading, and rollback."""
 from __future__ import annotations
 
 import hashlib
@@ -7,6 +7,9 @@ import threading
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any, Callable
+
+MODEL_PROFILES: tuple[str, ...] = ("own_weights", "pretrained")
+WEIGHT_ORIGINS: tuple[str, ...] = ("own_weights", "pretrained_head", "pretrained", "external_tool", "none")
 
 
 @dataclass
@@ -31,6 +34,17 @@ class AssetManifest:
     measured_latency_ms: float | None = None
     local_only_allowed: bool = True
     is_fixture_model: bool = False
+    weight_origin: str = "own_weights"  # own_weights | pretrained_head | pretrained | external_tool | none
+    counts_toward_own_target: bool = True
+    requires_pretrained_opt_in: bool = False
+
+    def __post_init__(self) -> None:
+        if self.weight_origin not in WEIGHT_ORIGINS:
+            raise ValueError(f"Invalid weight_origin={self.weight_origin!r}; expected one of {WEIGHT_ORIGINS}")
+        if self.weight_origin in ("pretrained", "pretrained_head", "external_tool", "none") or self.is_fixture_model:
+            self.counts_toward_own_target = False
+        if self.weight_origin in ("pretrained", "pretrained_head"):
+            self.requires_pretrained_opt_in = True
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -45,12 +59,22 @@ def sha256_file(path: Path) -> str:
 
 
 class ModelRegistry:
-    """Thread-safe lazy model registry with integrity validation, memory budget, and rollback."""
+    """Thread-safe lazy model registry with integrity validation, profile isolation, memory budget, and rollback."""
 
-    def __init__(self, model_dir: Path, memory_budget_mb: int = 2048, offline_only: bool = True) -> None:
+    def __init__(
+        self,
+        model_dir: Path,
+        memory_budget_mb: int = 2048,
+        offline_only: bool = True,
+        *,
+        model_profile: str = "own_weights",
+    ) -> None:
+        if model_profile not in MODEL_PROFILES:
+            raise ValueError(f"Invalid model_profile={model_profile!r}; expected one of {MODEL_PROFILES}")
         self.model_dir = model_dir
         self.memory_budget_mb = memory_budget_mb
         self.offline_only = offline_only
+        self.model_profile = model_profile
         self._lock = threading.RLock()
         self._manifests: dict[str, AssetManifest] = {}
         self._loaders: dict[str, Callable[[AssetManifest, Path | None], Any]] = {}
@@ -112,6 +136,15 @@ class ModelRegistry:
             return False, f"Unregistered asset: {asset_id}", None
         if self.offline_only and not manifest.local_only_allowed:
             return False, f"Offline profile refuses non-local asset {asset_id}", None
+        if self.model_profile == "own_weights" and (
+            manifest.weight_origin in ("pretrained", "pretrained_head") or manifest.requires_pretrained_opt_in
+        ):
+            return (
+                False,
+                f"Strict own_weights profile refuses pretrained asset {asset_id} (origin={manifest.weight_origin}). "
+                "Opt in explicitly with model_profile='pretrained'.",
+                None,
+            )
         if manifest.weight_filename is None:
             return True, "No external weight file required", None
         path = self.resolve_weight_path(manifest)
@@ -130,6 +163,21 @@ class ModelRegistry:
                     path,
                 )
         return True, "verified", path
+
+    def is_eligible_for_own_target(self, asset_id: str) -> tuple[bool, str]:
+        """Return True iff asset is verified, non-fixture, and trained from scratch under own_weights."""
+        manifest = self._manifests.get(asset_id)
+        if manifest is None:
+            return False, f"Unregistered asset: {asset_id}"
+        if manifest.is_fixture_model:
+            return False, f"Fixture model {asset_id} is excluded from real benchmark targets."
+        if manifest.weight_origin != "own_weights" or not manifest.counts_toward_own_target:
+            return (
+                False,
+                f"Asset {asset_id} (origin={manifest.weight_origin}) does not count toward own-weights targets.",
+            )
+        ok, reason, _ = self.verify_asset(asset_id)
+        return ok, reason
 
     def load(self, asset_id: str) -> tuple[Any | None, str]:
         with self._lock:
@@ -179,11 +227,15 @@ class ModelRegistry:
             out: list[dict[str, Any]] = []
             for aid, m in sorted(self._manifests.items()):
                 ok, reason, _ = self.verify_asset(aid)
+                elig, elig_reason = self.is_eligible_for_own_target(aid)
                 d = m.to_dict()
                 d["available"] = ok
                 d["availability_detail"] = reason
                 d["active_for_task"] = self._active_by_task.get(m.task) == aid
                 d["loaded"] = aid in self._loaded
+                d["model_profile"] = self.model_profile
+                d["eligible_for_own_target"] = elig
+                d["eligibility_detail"] = elig_reason
                 out.append(d)
             return out
 

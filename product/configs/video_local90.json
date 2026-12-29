@@ -1,0 +1,99 @@
+{
+  "task": "video",
+  "status": "BLOCKED_NO_PERMITTED_REAL_VIDEO_DATASET",
+  "hardware_profile": {
+    "device": "Apple M1 8 GiB RAM",
+    "num_workers": 0,
+    "preferred_device": "cpu",
+    "mps_fallback": true,
+    "max_new_assets_budget_gib_shared": 8.0,
+    "min_free_disk_reserve_gib": 15.0
+  },
+  "benchmark_contract": {
+    "labels": ["authentic", "manipulated"],
+    "decision_unit": "one_decision_per_complete_clip",
+    "splits": ["train", "dev", "calibration", "test", "external"],
+    "seeds": [17, 43, 89],
+    "min_test_items": 100,
+    "min_per_class": 10,
+    "target_accuracy_per_seed": 0.90,
+    "disjoint_groups": [
+      "hash:<sha256>",
+      "parent_media_id",
+      "identity_group",
+      "event_group",
+      "source_group"
+    ]
+  },
+  "sampling": {
+    "strategy": "uniform_plus_shot_change_streamed",
+    "preserve_pts": true,
+    "max_frames": 16,
+    "max_duration_sec": 60.0,
+    "face_track_alignment": "iou_primary_track",
+    "missing_face_policy_default": "full_frame_fallback",
+    "missing_face_policy_face_edit_mode": "mask_missing_faces",
+    "encoder": {
+      "id": "veritas_frame_stat_v1",
+      "embed_dim": 64,
+      "pretrained": false,
+      "pretraining_overlap_risk": "none"
+    }
+  },
+  "training": {
+    "max_epochs": 12,
+    "early_stop_patience": 3,
+    "batch_size": 8,
+    "optimizer": "AdamW",
+    "weight_decay": 1e-4,
+    "class_weight": true,
+    "calibration_method": "temperature_scaling_on_disjoint_calibration_split",
+    "threshold_selection": "dev_split_only"
+  },
+  "candidates": [
+    {
+      "name": "masked_mean_pool_baseline",
+      "arch": "mean_pool",
+      "hidden_dim": 32,
+      "lr": 0.003,
+      "dropout": 0.0
+    },
+    {
+      "name": "masked_mean_max_pool",
+      "arch": "pooling",
+      "hidden_dim": 32,
+      "lr": 0.003,
+      "dropout": 0.0
+    },
+    {
+      "name": "temporal_attention_v1",
+      "arch": "attention",
+      "hidden_dim": 32,
+      "lr": 0.003,
+      "dropout": 0.1
+    },
+    {
+      "name": "temporal_attention_high_lr",
+      "arch": "attention",
+      "hidden_dim": 32,
+      "lr": 0.005,
+      "dropout": 0.1
+    },
+    {
+      "name": "temporal_conv_compact",
+      "arch": "tconv",
+      "hidden_dim": 32,
+      "lr": 0.003,
+      "dropout": 0.1
+    },
+    {
+      "name": "temporal_attention_face_masked",
+      "arch": "attention",
+      "hidden_dim": 32,
+      "lr": 0.003,
+      "dropout": 0.1,
+      "crop_faces": true,
+      "missing_face_policy": "mask_missing_faces"
+    }
+  ]
+}

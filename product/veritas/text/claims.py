@@ -74,9 +74,12 @@ def extract_claims(
     if not raw_parts:
         raw_parts = [(clean, 0, len(clean))]
 
+    parent_lang, _, _ = detect_language(clean, hint=language_hint)
     claims: list[ClaimReport] = []
     for idx, (seg, start, end) in enumerate(raw_parts):
-        lang, _, _ = detect_language(seg, hint=language_hint)
+        lang, _, lang_notes = detect_language(seg, hint=language_hint)
+        if not language_hint and "devanagari_default_hi_ambiguous_with_mr" in lang_notes and parent_lang == "mr":
+            lang = "mr"
         entities = extract_structured_entities(seg, as_of=as_of)
         opinion = is_opinion_text(seg)
         manip = is_manipulation_assertion(seg)

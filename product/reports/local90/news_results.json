@@ -1,0 +1,2349 @@
+{
+  "majority_baseline": {
+    "model": "majority_baseline",
+    "predicted_class": "refuted",
+    "test": {
+      "n": 376,
+      "correct": 246,
+      "accuracy": 0.6543,
+      "macro_f1": 0.1977,
+      "balanced_accuracy": 0.25,
+      "per_class_recall": {
+        "supported": 0.0,
+        "refuted": 1.0,
+        "insufficient_evidence": 0.0,
+        "conflicting_evidence": 0.0
+      },
+      "class_counts": {
+        "refuted": 246,
+        "supported": 84,
+        "insufficient_evidence": 19,
+        "conflicting_evidence": 27
+      },
+      "confusion": {
+        "supported": {
+          "refuted": 84
+        },
+        "refuted": {
+          "refuted": 246
+        },
+        "insufficient_evidence": {
+          "refuted": 19
+        },
+        "conflicting_evidence": {
+          "refuted": 27
+        }
+      },
+      "wilson95": [
+        0.6048,
+        0.7006
+      ],
+      "coverage": 1.0,
+      "decisive_with_evidence_rate": 1.0,
+      "correct_decisive_with_gold_evidence_rate": 0.6626
+    }
+  },
+  "bm25_structured": {
+    "model": "bm25_structured",
+    "split": "test",
+    "metrics": {
+      "n": 376,
+      "correct": 116,
+      "accuracy": 0.3085,
+      "macro_f1": 0.2562,
+      "balanced_accuracy": 0.3503,
+      "per_class_recall": {
+        "supported": 0.2738,
+        "refuted": 0.3049,
+        "insufficient_evidence": 0.5263,
+        "conflicting_evidence": 0.2963
+      },
+      "class_counts": {
+        "refuted": 246,
+        "supported": 84,
+        "insufficient_evidence": 19,
+        "conflicting_evidence": 27
+      },
+      "confusion": {
+        "supported": {
+          "conflicting_evidence": 22,
+          "insufficient_evidence": 19,
+          "supported": 23,
+          "refuted": 20
+        },
+        "refuted": {
+          "insufficient_evidence": 83,
+          "refuted": 75,
+          "supported": 32,
+          "conflicting_evidence": 56
+        },
+        "insufficient_evidence": {
+          "insufficient_evidence": 10,
+          "supported": 3,
+          "conflicting_evidence": 2,
+          "refuted": 4
+        },
+        "conflicting_evidence": {
+          "supported": 4,
+          "conflicting_evidence": 8,
+          "insufficient_evidence": 11,
+          "refuted": 4
+        }
+      },
+      "wilson95": [
+        0.264,
+        0.3569
+      ],
+      "coverage": 1.0,
+      "decisive_with_evidence_rate": 1.0,
+      "correct_decisive_with_gold_evidence_rate": 0.7736
+    }
+  },
+  "tfidf_logreg": [
+    {
+      "model": "tfidf_logreg",
+      "seed": 17,
+      "temperature": 0.85,
+      "dev": {
+        "n": 304,
+        "correct": 186,
+        "accuracy": 0.6118,
+        "macro_f1": 0.3752,
+        "balanced_accuracy": 0.386,
+        "per_class_recall": {
+          "supported": 0.35,
+          "refuted": 0.7734,
+          "insufficient_evidence": 0.1538,
+          "conflicting_evidence": 0.2667
+        },
+        "class_counts": {
+          "refuted": 203,
+          "conflicting_evidence": 15,
+          "insufficient_evidence": 26,
+          "supported": 60
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 21,
+            "supported": 21,
+            "insufficient_evidence": 11,
+            "conflicting_evidence": 7
+          },
+          "refuted": {
+            "refuted": 157,
+            "conflicting_evidence": 15,
+            "supported": 19,
+            "insufficient_evidence": 12
+          },
+          "insufficient_evidence": {
+            "refuted": 13,
+            "insufficient_evidence": 4,
+            "supported": 6,
+            "conflicting_evidence": 3
+          },
+          "conflicting_evidence": {
+            "supported": 1,
+            "refuted": 8,
+            "conflicting_evidence": 4,
+            "insufficient_evidence": 2
+          }
+        },
+        "wilson95": [
+          0.556,
+          0.6649
+        ],
+        "coverage": 1.0,
+        "ece": 0.0609,
+        "brier": 0.5434
+      },
+      "test_uncalibrated": {
+        "n": 376,
+        "correct": 218,
+        "accuracy": 0.5798,
+        "macro_f1": 0.3539,
+        "balanced_accuracy": 0.3501,
+        "per_class_recall": {
+          "supported": 0.3095,
+          "refuted": 0.748,
+          "insufficient_evidence": 0.1579,
+          "conflicting_evidence": 0.1852
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 50,
+            "conflicting_evidence": 5,
+            "supported": 26,
+            "insufficient_evidence": 3
+          },
+          "refuted": {
+            "refuted": 184,
+            "supported": 33,
+            "insufficient_evidence": 8,
+            "conflicting_evidence": 21
+          },
+          "insufficient_evidence": {
+            "refuted": 12,
+            "conflicting_evidence": 1,
+            "insufficient_evidence": 3,
+            "supported": 3
+          },
+          "conflicting_evidence": {
+            "conflicting_evidence": 5,
+            "refuted": 17,
+            "supported": 4,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.5293,
+          0.6286
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8047,
+        "ece": 0.0797,
+        "brier": 0.575
+      },
+      "test": {
+        "n": 376,
+        "correct": 218,
+        "accuracy": 0.5798,
+        "macro_f1": 0.3539,
+        "balanced_accuracy": 0.3501,
+        "per_class_recall": {
+          "supported": 0.3095,
+          "refuted": 0.748,
+          "insufficient_evidence": 0.1579,
+          "conflicting_evidence": 0.1852
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 50,
+            "conflicting_evidence": 5,
+            "supported": 26,
+            "insufficient_evidence": 3
+          },
+          "refuted": {
+            "refuted": 184,
+            "supported": 33,
+            "insufficient_evidence": 8,
+            "conflicting_evidence": 21
+          },
+          "insufficient_evidence": {
+            "refuted": 12,
+            "conflicting_evidence": 1,
+            "insufficient_evidence": 3,
+            "supported": 3
+          },
+          "conflicting_evidence": {
+            "conflicting_evidence": 5,
+            "refuted": 17,
+            "supported": 4,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.5293,
+          0.6286
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8047,
+        "ece": 0.0457,
+        "brier": 0.5687
+      }
+    },
+    {
+      "model": "tfidf_logreg",
+      "seed": 43,
+      "temperature": 0.85,
+      "dev": {
+        "n": 304,
+        "correct": 186,
+        "accuracy": 0.6118,
+        "macro_f1": 0.3752,
+        "balanced_accuracy": 0.386,
+        "per_class_recall": {
+          "supported": 0.35,
+          "refuted": 0.7734,
+          "insufficient_evidence": 0.1538,
+          "conflicting_evidence": 0.2667
+        },
+        "class_counts": {
+          "refuted": 203,
+          "conflicting_evidence": 15,
+          "insufficient_evidence": 26,
+          "supported": 60
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 21,
+            "supported": 21,
+            "insufficient_evidence": 11,
+            "conflicting_evidence": 7
+          },
+          "refuted": {
+            "refuted": 157,
+            "conflicting_evidence": 15,
+            "supported": 19,
+            "insufficient_evidence": 12
+          },
+          "insufficient_evidence": {
+            "refuted": 13,
+            "insufficient_evidence": 4,
+            "supported": 6,
+            "conflicting_evidence": 3
+          },
+          "conflicting_evidence": {
+            "supported": 1,
+            "refuted": 8,
+            "conflicting_evidence": 4,
+            "insufficient_evidence": 2
+          }
+        },
+        "wilson95": [
+          0.556,
+          0.6649
+        ],
+        "coverage": 1.0,
+        "ece": 0.0609,
+        "brier": 0.5434
+      },
+      "test_uncalibrated": {
+        "n": 376,
+        "correct": 218,
+        "accuracy": 0.5798,
+        "macro_f1": 0.3539,
+        "balanced_accuracy": 0.3501,
+        "per_class_recall": {
+          "supported": 0.3095,
+          "refuted": 0.748,
+          "insufficient_evidence": 0.1579,
+          "conflicting_evidence": 0.1852
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 50,
+            "conflicting_evidence": 5,
+            "supported": 26,
+            "insufficient_evidence": 3
+          },
+          "refuted": {
+            "refuted": 184,
+            "supported": 33,
+            "insufficient_evidence": 8,
+            "conflicting_evidence": 21
+          },
+          "insufficient_evidence": {
+            "refuted": 12,
+            "conflicting_evidence": 1,
+            "insufficient_evidence": 3,
+            "supported": 3
+          },
+          "conflicting_evidence": {
+            "conflicting_evidence": 5,
+            "refuted": 17,
+            "supported": 4,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.5293,
+          0.6286
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8047,
+        "ece": 0.0797,
+        "brier": 0.575
+      },
+      "test": {
+        "n": 376,
+        "correct": 218,
+        "accuracy": 0.5798,
+        "macro_f1": 0.3539,
+        "balanced_accuracy": 0.3501,
+        "per_class_recall": {
+          "supported": 0.3095,
+          "refuted": 0.748,
+          "insufficient_evidence": 0.1579,
+          "conflicting_evidence": 0.1852
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 50,
+            "conflicting_evidence": 5,
+            "supported": 26,
+            "insufficient_evidence": 3
+          },
+          "refuted": {
+            "refuted": 184,
+            "supported": 33,
+            "insufficient_evidence": 8,
+            "conflicting_evidence": 21
+          },
+          "insufficient_evidence": {
+            "refuted": 12,
+            "conflicting_evidence": 1,
+            "insufficient_evidence": 3,
+            "supported": 3
+          },
+          "conflicting_evidence": {
+            "conflicting_evidence": 5,
+            "refuted": 17,
+            "supported": 4,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.5293,
+          0.6286
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8047,
+        "ece": 0.0457,
+        "brier": 0.5687
+      }
+    },
+    {
+      "model": "tfidf_logreg",
+      "seed": 89,
+      "temperature": 0.85,
+      "dev": {
+        "n": 304,
+        "correct": 186,
+        "accuracy": 0.6118,
+        "macro_f1": 0.3752,
+        "balanced_accuracy": 0.386,
+        "per_class_recall": {
+          "supported": 0.35,
+          "refuted": 0.7734,
+          "insufficient_evidence": 0.1538,
+          "conflicting_evidence": 0.2667
+        },
+        "class_counts": {
+          "refuted": 203,
+          "conflicting_evidence": 15,
+          "insufficient_evidence": 26,
+          "supported": 60
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 21,
+            "supported": 21,
+            "insufficient_evidence": 11,
+            "conflicting_evidence": 7
+          },
+          "refuted": {
+            "refuted": 157,
+            "conflicting_evidence": 15,
+            "supported": 19,
+            "insufficient_evidence": 12
+          },
+          "insufficient_evidence": {
+            "refuted": 13,
+            "insufficient_evidence": 4,
+            "supported": 6,
+            "conflicting_evidence": 3
+          },
+          "conflicting_evidence": {
+            "supported": 1,
+            "refuted": 8,
+            "conflicting_evidence": 4,
+            "insufficient_evidence": 2
+          }
+        },
+        "wilson95": [
+          0.556,
+          0.6649
+        ],
+        "coverage": 1.0,
+        "ece": 0.0609,
+        "brier": 0.5434
+      },
+      "test_uncalibrated": {
+        "n": 376,
+        "correct": 218,
+        "accuracy": 0.5798,
+        "macro_f1": 0.3539,
+        "balanced_accuracy": 0.3501,
+        "per_class_recall": {
+          "supported": 0.3095,
+          "refuted": 0.748,
+          "insufficient_evidence": 0.1579,
+          "conflicting_evidence": 0.1852
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 50,
+            "conflicting_evidence": 5,
+            "supported": 26,
+            "insufficient_evidence": 3
+          },
+          "refuted": {
+            "refuted": 184,
+            "supported": 33,
+            "insufficient_evidence": 8,
+            "conflicting_evidence": 21
+          },
+          "insufficient_evidence": {
+            "refuted": 12,
+            "conflicting_evidence": 1,
+            "insufficient_evidence": 3,
+            "supported": 3
+          },
+          "conflicting_evidence": {
+            "conflicting_evidence": 5,
+            "refuted": 17,
+            "supported": 4,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.5293,
+          0.6286
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8047,
+        "ece": 0.0797,
+        "brier": 0.575
+      },
+      "test": {
+        "n": 376,
+        "correct": 218,
+        "accuracy": 0.5798,
+        "macro_f1": 0.3539,
+        "balanced_accuracy": 0.3501,
+        "per_class_recall": {
+          "supported": 0.3095,
+          "refuted": 0.748,
+          "insufficient_evidence": 0.1579,
+          "conflicting_evidence": 0.1852
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 50,
+            "conflicting_evidence": 5,
+            "supported": 26,
+            "insufficient_evidence": 3
+          },
+          "refuted": {
+            "refuted": 184,
+            "supported": 33,
+            "insufficient_evidence": 8,
+            "conflicting_evidence": 21
+          },
+          "insufficient_evidence": {
+            "refuted": 12,
+            "conflicting_evidence": 1,
+            "insufficient_evidence": 3,
+            "supported": 3
+          },
+          "conflicting_evidence": {
+            "conflicting_evidence": 5,
+            "refuted": 17,
+            "supported": 4,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.5293,
+          0.6286
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8047,
+        "ece": 0.0457,
+        "brier": 0.5687
+      }
+    }
+  ],
+  "evidence_pair_nn": [
+    {
+      "model": "evidence_pair_nn",
+      "seed": 17,
+      "device": "cpu",
+      "params": 208420,
+      "epochs_ran": 6,
+      "elapsed_sec": 36.49,
+      "temperature": 0.85,
+      "checkpoint": ".cache/models/news/evidence_pair_nn_seed17.pt",
+      "checkpoint_sha256": "929ea18710079c8b3f0f304e58fab657fe4e019134ca5e235a5ee394d2b9b599",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.2995,
+          "dev_acc": 0.6711,
+          "dev_macro_f1": 0.2091
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.2192,
+          "dev_acc": 0.6645,
+          "dev_macro_f1": 0.2848
+        },
+        {
+          "epoch": 3,
+          "train_loss": 1.1185,
+          "dev_acc": 0.6118,
+          "dev_macro_f1": 0.3151
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.9914,
+          "dev_acc": 0.5526,
+          "dev_macro_f1": 0.3004
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.823,
+          "dev_acc": 0.5592,
+          "dev_macro_f1": 0.2971
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.6575,
+          "dev_acc": 0.5362,
+          "dev_macro_f1": 0.2766
+        }
+      ],
+      "dev": {
+        "n": 304,
+        "correct": 186,
+        "accuracy": 0.6118,
+        "macro_f1": 0.3151,
+        "balanced_accuracy": 0.3188,
+        "per_class_recall": {
+          "supported": 0.3667,
+          "refuted": 0.7931,
+          "insufficient_evidence": 0.1154,
+          "conflicting_evidence": 0.0
+        },
+        "class_counts": {
+          "refuted": 203,
+          "conflicting_evidence": 15,
+          "insufficient_evidence": 26,
+          "supported": 60
+        },
+        "confusion": {
+          "supported": {
+            "supported": 22,
+            "refuted": 30,
+            "insufficient_evidence": 7,
+            "conflicting_evidence": 1
+          },
+          "refuted": {
+            "refuted": 161,
+            "supported": 33,
+            "conflicting_evidence": 5,
+            "insufficient_evidence": 4
+          },
+          "insufficient_evidence": {
+            "refuted": 14,
+            "supported": 9,
+            "insufficient_evidence": 3
+          },
+          "conflicting_evidence": {
+            "refuted": 10,
+            "insufficient_evidence": 1,
+            "supported": 4
+          }
+        },
+        "wilson95": [
+          0.556,
+          0.6649
+        ],
+        "coverage": 1.0,
+        "ece": 0.0951,
+        "brier": 0.5619
+      },
+      "test_uncalibrated": {
+        "n": 376,
+        "correct": 203,
+        "accuracy": 0.5399,
+        "macro_f1": 0.2247,
+        "balanced_accuracy": 0.2357,
+        "per_class_recall": {
+          "supported": 0.1786,
+          "refuted": 0.7642,
+          "insufficient_evidence": 0.0,
+          "conflicting_evidence": 0.0
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 62,
+            "supported": 15,
+            "insufficient_evidence": 3,
+            "conflicting_evidence": 4
+          },
+          "refuted": {
+            "refuted": 188,
+            "supported": 48,
+            "insufficient_evidence": 7,
+            "conflicting_evidence": 3
+          },
+          "insufficient_evidence": {
+            "supported": 7,
+            "refuted": 12
+          },
+          "conflicting_evidence": {
+            "supported": 8,
+            "refuted": 19
+          }
+        },
+        "wilson95": [
+          0.4894,
+          0.5896
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.7882,
+        "ece": 0.0898,
+        "brier": 0.6301
+      },
+      "test": {
+        "n": 376,
+        "correct": 203,
+        "accuracy": 0.5399,
+        "macro_f1": 0.2247,
+        "balanced_accuracy": 0.2357,
+        "per_class_recall": {
+          "supported": 0.1786,
+          "refuted": 0.7642,
+          "insufficient_evidence": 0.0,
+          "conflicting_evidence": 0.0
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 62,
+            "supported": 15,
+            "insufficient_evidence": 3,
+            "conflicting_evidence": 4
+          },
+          "refuted": {
+            "refuted": 188,
+            "supported": 48,
+            "insufficient_evidence": 7,
+            "conflicting_evidence": 3
+          },
+          "insufficient_evidence": {
+            "supported": 7,
+            "refuted": 12
+          },
+          "conflicting_evidence": {
+            "supported": 8,
+            "refuted": 19
+          }
+        },
+        "wilson95": [
+          0.4894,
+          0.5896
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.7882,
+        "ece": 0.0811,
+        "brier": 0.6281
+      }
+    },
+    {
+      "model": "evidence_pair_nn",
+      "seed": 43,
+      "device": "cpu",
+      "params": 208420,
+      "epochs_ran": 8,
+      "elapsed_sec": 47.67,
+      "temperature": 1.55,
+      "checkpoint": ".cache/models/news/evidence_pair_nn_seed43.pt",
+      "checkpoint_sha256": "61e601e6ba7b9349fd02ffae2194b94b2071e2c6f3865c64e2601425daff4e64",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.3005,
+          "dev_acc": 0.6513,
+          "dev_macro_f1": 0.2706
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.2169,
+          "dev_acc": 0.625,
+          "dev_macro_f1": 0.2858
+        },
+        {
+          "epoch": 3,
+          "train_loss": 1.1306,
+          "dev_acc": 0.6513,
+          "dev_macro_f1": 0.2889
+        },
+        {
+          "epoch": 4,
+          "train_loss": 1.0122,
+          "dev_acc": 0.5855,
+          "dev_macro_f1": 0.3296
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.8674,
+          "dev_acc": 0.5921,
+          "dev_macro_f1": 0.3341
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.6833,
+          "dev_acc": 0.5428,
+          "dev_macro_f1": 0.3009
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.5234,
+          "dev_acc": 0.5493,
+          "dev_macro_f1": 0.3169
+        },
+        {
+          "epoch": 8,
+          "train_loss": 0.3804,
+          "dev_acc": 0.5329,
+          "dev_macro_f1": 0.307
+        }
+      ],
+      "dev": {
+        "n": 304,
+        "correct": 180,
+        "accuracy": 0.5921,
+        "macro_f1": 0.3341,
+        "balanced_accuracy": 0.333,
+        "per_class_recall": {
+          "supported": 0.2667,
+          "refuted": 0.7783,
+          "insufficient_evidence": 0.1538,
+          "conflicting_evidence": 0.1333
+        },
+        "class_counts": {
+          "refuted": 203,
+          "conflicting_evidence": 15,
+          "insufficient_evidence": 26,
+          "supported": 60
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 33,
+            "conflicting_evidence": 5,
+            "supported": 16,
+            "insufficient_evidence": 6
+          },
+          "refuted": {
+            "refuted": 158,
+            "supported": 17,
+            "insufficient_evidence": 10,
+            "conflicting_evidence": 18
+          },
+          "insufficient_evidence": {
+            "refuted": 15,
+            "insufficient_evidence": 4,
+            "supported": 4,
+            "conflicting_evidence": 3
+          },
+          "conflicting_evidence": {
+            "supported": 5,
+            "refuted": 7,
+            "insufficient_evidence": 1,
+            "conflicting_evidence": 2
+          }
+        },
+        "wilson95": [
+          0.536,
+          0.6459
+        ],
+        "coverage": 1.0,
+        "ece": 0.0878,
+        "brier": 0.5663
+      },
+      "test_uncalibrated": {
+        "n": 376,
+        "correct": 205,
+        "accuracy": 0.5452,
+        "macro_f1": 0.3154,
+        "balanced_accuracy": 0.3366,
+        "per_class_recall": {
+          "supported": 0.1071,
+          "refuted": 0.748,
+          "insufficient_evidence": 0.1579,
+          "conflicting_evidence": 0.3333
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 60,
+            "conflicting_evidence": 10,
+            "insufficient_evidence": 5,
+            "supported": 9
+          },
+          "refuted": {
+            "refuted": 184,
+            "conflicting_evidence": 19,
+            "insufficient_evidence": 15,
+            "supported": 28
+          },
+          "insufficient_evidence": {
+            "conflicting_evidence": 3,
+            "refuted": 11,
+            "supported": 2,
+            "insufficient_evidence": 3
+          },
+          "conflicting_evidence": {
+            "refuted": 15,
+            "supported": 2,
+            "conflicting_evidence": 9,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.4947,
+          0.5948
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8168,
+        "ece": 0.1086,
+        "brier": 0.6186
+      },
+      "test": {
+        "n": 376,
+        "correct": 205,
+        "accuracy": 0.5452,
+        "macro_f1": 0.3154,
+        "balanced_accuracy": 0.3366,
+        "per_class_recall": {
+          "supported": 0.1071,
+          "refuted": 0.748,
+          "insufficient_evidence": 0.1579,
+          "conflicting_evidence": 0.3333
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 60,
+            "conflicting_evidence": 10,
+            "insufficient_evidence": 5,
+            "supported": 9
+          },
+          "refuted": {
+            "refuted": 184,
+            "conflicting_evidence": 19,
+            "insufficient_evidence": 15,
+            "supported": 28
+          },
+          "insufficient_evidence": {
+            "conflicting_evidence": 3,
+            "refuted": 11,
+            "supported": 2,
+            "insufficient_evidence": 3
+          },
+          "conflicting_evidence": {
+            "refuted": 15,
+            "supported": 2,
+            "conflicting_evidence": 9,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.4947,
+          0.5948
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8168,
+        "ece": 0.0562,
+        "brier": 0.6013
+      }
+    },
+    {
+      "model": "evidence_pair_nn",
+      "seed": 89,
+      "device": "cpu",
+      "params": 208420,
+      "epochs_ran": 7,
+      "elapsed_sec": 44.09,
+      "temperature": 1.4,
+      "checkpoint": ".cache/models/news/evidence_pair_nn_seed89.pt",
+      "checkpoint_sha256": "7b8a6b461dc30d6a6eabd96562b5fad7e7d615c97ec94b4cb2b042abce7d24d1",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.2948,
+          "dev_acc": 0.6678,
+          "dev_macro_f1": 0.2002
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.2233,
+          "dev_acc": 0.6217,
+          "dev_macro_f1": 0.2942
+        },
+        {
+          "epoch": 3,
+          "train_loss": 1.1298,
+          "dev_acc": 0.6447,
+          "dev_macro_f1": 0.2887
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.9778,
+          "dev_acc": 0.5625,
+          "dev_macro_f1": 0.3127
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.8121,
+          "dev_acc": 0.5592,
+          "dev_macro_f1": 0.2772
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.6439,
+          "dev_acc": 0.5263,
+          "dev_macro_f1": 0.2751
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.4813,
+          "dev_acc": 0.5164,
+          "dev_macro_f1": 0.2849
+        }
+      ],
+      "dev": {
+        "n": 304,
+        "correct": 171,
+        "accuracy": 0.5625,
+        "macro_f1": 0.3127,
+        "balanced_accuracy": 0.3234,
+        "per_class_recall": {
+          "supported": 0.45,
+          "refuted": 0.6897,
+          "insufficient_evidence": 0.1538,
+          "conflicting_evidence": 0.0
+        },
+        "class_counts": {
+          "refuted": 203,
+          "conflicting_evidence": 15,
+          "insufficient_evidence": 26,
+          "supported": 60
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 21,
+            "supported": 27,
+            "conflicting_evidence": 2,
+            "insufficient_evidence": 10
+          },
+          "refuted": {
+            "supported": 37,
+            "refuted": 140,
+            "insufficient_evidence": 19,
+            "conflicting_evidence": 7
+          },
+          "insufficient_evidence": {
+            "refuted": 13,
+            "insufficient_evidence": 4,
+            "supported": 8,
+            "conflicting_evidence": 1
+          },
+          "conflicting_evidence": {
+            "refuted": 7,
+            "supported": 7,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.5063,
+          0.6171
+        ],
+        "coverage": 1.0,
+        "ece": 0.0882,
+        "brier": 0.5974
+      },
+      "test_uncalibrated": {
+        "n": 376,
+        "correct": 189,
+        "accuracy": 0.5027,
+        "macro_f1": 0.2519,
+        "balanced_accuracy": 0.2575,
+        "per_class_recall": {
+          "supported": 0.25,
+          "refuted": 0.6748,
+          "insufficient_evidence": 0.1053,
+          "conflicting_evidence": 0.0
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 49,
+            "supported": 21,
+            "insufficient_evidence": 9,
+            "conflicting_evidence": 5
+          },
+          "refuted": {
+            "refuted": 166,
+            "supported": 46,
+            "conflicting_evidence": 11,
+            "insufficient_evidence": 23
+          },
+          "insufficient_evidence": {
+            "supported": 7,
+            "refuted": 9,
+            "insufficient_evidence": 2,
+            "conflicting_evidence": 1
+          },
+          "conflicting_evidence": {
+            "supported": 8,
+            "refuted": 16,
+            "insufficient_evidence": 3
+          }
+        },
+        "wilson95": [
+          0.4523,
+          0.5529
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8021,
+        "ece": 0.062,
+        "brier": 0.6325
+      },
+      "test": {
+        "n": 376,
+        "correct": 189,
+        "accuracy": 0.5027,
+        "macro_f1": 0.2519,
+        "balanced_accuracy": 0.2575,
+        "per_class_recall": {
+          "supported": 0.25,
+          "refuted": 0.6748,
+          "insufficient_evidence": 0.1053,
+          "conflicting_evidence": 0.0
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 49,
+            "supported": 21,
+            "insufficient_evidence": 9,
+            "conflicting_evidence": 5
+          },
+          "refuted": {
+            "refuted": 166,
+            "supported": 46,
+            "conflicting_evidence": 11,
+            "insufficient_evidence": 23
+          },
+          "insufficient_evidence": {
+            "supported": 7,
+            "refuted": 9,
+            "insufficient_evidence": 2,
+            "conflicting_evidence": 1
+          },
+          "conflicting_evidence": {
+            "supported": 8,
+            "refuted": 16,
+            "insufficient_evidence": 3
+          }
+        },
+        "wilson95": [
+          0.4523,
+          0.5529
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8021,
+        "ece": 0.0622,
+        "brier": 0.6308
+      }
+    }
+  ],
+  "hybrid_claim_evidence_net": [
+    {
+      "model": "hybrid_claim_evidence_net",
+      "seed": 17,
+      "device": "cpu",
+      "params": 561504,
+      "epochs_ran": 7,
+      "elapsed_sec": 44.0,
+      "temperature": 2.2,
+      "checkpoint": ".cache/models/news/hybrid_claim_evidence_net_seed17.pt",
+      "checkpoint_sha256": "e68f1d591391631c133cd8201ad808b7e6a7f885b2dd3e1120a1030be5e37060",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.2715,
+          "dev_acc": 0.6579,
+          "dev_macro_f1": 0.3082
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.0897,
+          "dev_acc": 0.6776,
+          "dev_macro_f1": 0.3239
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.7826,
+          "dev_acc": 0.6349,
+          "dev_macro_f1": 0.3467
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.4596,
+          "dev_acc": 0.5625,
+          "dev_macro_f1": 0.3665
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.2646,
+          "dev_acc": 0.5559,
+          "dev_macro_f1": 0.3467
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.1829,
+          "dev_acc": 0.5822,
+          "dev_macro_f1": 0.3536
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.1122,
+          "dev_acc": 0.5757,
+          "dev_macro_f1": 0.3456
+        }
+      ],
+      "dev": {
+        "n": 304,
+        "correct": 171,
+        "accuracy": 0.5625,
+        "macro_f1": 0.3665,
+        "balanced_accuracy": 0.3735,
+        "per_class_recall": {
+          "supported": 0.4167,
+          "refuted": 0.6749,
+          "insufficient_evidence": 0.2692,
+          "conflicting_evidence": 0.1333
+        },
+        "class_counts": {
+          "refuted": 203,
+          "conflicting_evidence": 15,
+          "insufficient_evidence": 26,
+          "supported": 60
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 27,
+            "supported": 25,
+            "insufficient_evidence": 7,
+            "conflicting_evidence": 1
+          },
+          "refuted": {
+            "refuted": 137,
+            "supported": 43,
+            "conflicting_evidence": 9,
+            "insufficient_evidence": 14
+          },
+          "insufficient_evidence": {
+            "refuted": 13,
+            "supported": 5,
+            "insufficient_evidence": 7,
+            "conflicting_evidence": 1
+          },
+          "conflicting_evidence": {
+            "refuted": 7,
+            "supported": 4,
+            "insufficient_evidence": 2,
+            "conflicting_evidence": 2
+          }
+        },
+        "wilson95": [
+          0.5063,
+          0.6171
+        ],
+        "coverage": 1.0,
+        "ece": 0.0513,
+        "brier": 0.5671
+      },
+      "test_uncalibrated": {
+        "n": 376,
+        "correct": 200,
+        "accuracy": 0.5319,
+        "macro_f1": 0.2944,
+        "balanced_accuracy": 0.2911,
+        "per_class_recall": {
+          "supported": 0.3095,
+          "refuted": 0.6911,
+          "insufficient_evidence": 0.0526,
+          "conflicting_evidence": 0.1111
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "supported": 26,
+            "refuted": 52,
+            "conflicting_evidence": 3,
+            "insufficient_evidence": 3
+          },
+          "refuted": {
+            "insufficient_evidence": 18,
+            "refuted": 170,
+            "supported": 47,
+            "conflicting_evidence": 11
+          },
+          "insufficient_evidence": {
+            "supported": 5,
+            "refuted": 13,
+            "insufficient_evidence": 1
+          },
+          "conflicting_evidence": {
+            "refuted": 18,
+            "insufficient_evidence": 2,
+            "supported": 4,
+            "conflicting_evidence": 3
+          }
+        },
+        "wilson95": [
+          0.4814,
+          0.5818
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.799,
+        "ece": 0.2176,
+        "brier": 0.6585
+      },
+      "test": {
+        "n": 376,
+        "correct": 200,
+        "accuracy": 0.5319,
+        "macro_f1": 0.2944,
+        "balanced_accuracy": 0.2911,
+        "per_class_recall": {
+          "supported": 0.3095,
+          "refuted": 0.6911,
+          "insufficient_evidence": 0.0526,
+          "conflicting_evidence": 0.1111
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "supported": 26,
+            "refuted": 52,
+            "conflicting_evidence": 3,
+            "insufficient_evidence": 3
+          },
+          "refuted": {
+            "insufficient_evidence": 18,
+            "refuted": 170,
+            "supported": 47,
+            "conflicting_evidence": 11
+          },
+          "insufficient_evidence": {
+            "supported": 5,
+            "refuted": 13,
+            "insufficient_evidence": 1
+          },
+          "conflicting_evidence": {
+            "refuted": 18,
+            "insufficient_evidence": 2,
+            "supported": 4,
+            "conflicting_evidence": 3
+          }
+        },
+        "wilson95": [
+          0.4814,
+          0.5818
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.799,
+        "ece": 0.0354,
+        "brier": 0.5868
+      }
+    },
+    {
+      "model": "hybrid_claim_evidence_net",
+      "seed": 43,
+      "device": "cpu",
+      "params": 561504,
+      "epochs_ran": 7,
+      "elapsed_sec": 49.16,
+      "temperature": 2.6,
+      "checkpoint": ".cache/models/news/hybrid_claim_evidence_net_seed43.pt",
+      "checkpoint_sha256": "d7ef70cc9d6212dcc510ac2dd0ee347311a24852ceeebc28ed34bd91e3ccb3c8",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.2592,
+          "dev_acc": 0.7007,
+          "dev_macro_f1": 0.2978
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.0844,
+          "dev_acc": 0.5888,
+          "dev_macro_f1": 0.2945
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.7636,
+          "dev_acc": 0.5329,
+          "dev_macro_f1": 0.278
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.4674,
+          "dev_acc": 0.5592,
+          "dev_macro_f1": 0.3321
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.266,
+          "dev_acc": 0.5559,
+          "dev_macro_f1": 0.2957
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.1621,
+          "dev_acc": 0.5164,
+          "dev_macro_f1": 0.2787
+        },
+        {
+          "epoch": 7,
+          "train_loss": 0.1038,
+          "dev_acc": 0.5592,
+          "dev_macro_f1": 0.3244
+        }
+      ],
+      "dev": {
+        "n": 304,
+        "correct": 170,
+        "accuracy": 0.5592,
+        "macro_f1": 0.3321,
+        "balanced_accuracy": 0.3486,
+        "per_class_recall": {
+          "supported": 0.6,
+          "refuted": 0.6404,
+          "insufficient_evidence": 0.1538,
+          "conflicting_evidence": 0.0
+        },
+        "class_counts": {
+          "refuted": 203,
+          "conflicting_evidence": 15,
+          "insufficient_evidence": 26,
+          "supported": 60
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 22,
+            "supported": 36,
+            "insufficient_evidence": 1,
+            "conflicting_evidence": 1
+          },
+          "refuted": {
+            "refuted": 130,
+            "supported": 60,
+            "conflicting_evidence": 7,
+            "insufficient_evidence": 6
+          },
+          "insufficient_evidence": {
+            "refuted": 15,
+            "supported": 7,
+            "insufficient_evidence": 4
+          },
+          "conflicting_evidence": {
+            "refuted": 9,
+            "supported": 6
+          }
+        },
+        "wilson95": [
+          0.503,
+          0.6139
+        ],
+        "coverage": 1.0,
+        "ece": 0.0498,
+        "brier": 0.5911
+      },
+      "test_uncalibrated": {
+        "n": 376,
+        "correct": 214,
+        "accuracy": 0.5691,
+        "macro_f1": 0.2896,
+        "balanced_accuracy": 0.3021,
+        "per_class_recall": {
+          "supported": 0.4405,
+          "refuted": 0.7154,
+          "insufficient_evidence": 0.0526,
+          "conflicting_evidence": 0.0
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 42,
+            "supported": 37,
+            "insufficient_evidence": 3,
+            "conflicting_evidence": 2
+          },
+          "refuted": {
+            "refuted": 176,
+            "supported": 61,
+            "insufficient_evidence": 4,
+            "conflicting_evidence": 5
+          },
+          "insufficient_evidence": {
+            "supported": 7,
+            "refuted": 11,
+            "insufficient_evidence": 1
+          },
+          "conflicting_evidence": {
+            "refuted": 14,
+            "supported": 10,
+            "insufficient_evidence": 3
+          }
+        },
+        "wilson95": [
+          0.5186,
+          0.6183
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8169,
+        "ece": 0.1854,
+        "brier": 0.6501
+      },
+      "test": {
+        "n": 376,
+        "correct": 214,
+        "accuracy": 0.5691,
+        "macro_f1": 0.2896,
+        "balanced_accuracy": 0.3021,
+        "per_class_recall": {
+          "supported": 0.4405,
+          "refuted": 0.7154,
+          "insufficient_evidence": 0.0526,
+          "conflicting_evidence": 0.0
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 42,
+            "supported": 37,
+            "insufficient_evidence": 3,
+            "conflicting_evidence": 2
+          },
+          "refuted": {
+            "refuted": 176,
+            "supported": 61,
+            "insufficient_evidence": 4,
+            "conflicting_evidence": 5
+          },
+          "insufficient_evidence": {
+            "supported": 7,
+            "refuted": 11,
+            "insufficient_evidence": 1
+          },
+          "conflicting_evidence": {
+            "refuted": 14,
+            "supported": 10,
+            "insufficient_evidence": 3
+          }
+        },
+        "wilson95": [
+          0.5186,
+          0.6183
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.8169,
+        "ece": 0.0707,
+        "brier": 0.5929
+      }
+    },
+    {
+      "model": "hybrid_claim_evidence_net",
+      "seed": 89,
+      "device": "cpu",
+      "params": 561504,
+      "epochs_ran": 6,
+      "elapsed_sec": 39.24,
+      "temperature": 1.7,
+      "checkpoint": ".cache/models/news/hybrid_claim_evidence_net_seed89.pt",
+      "checkpoint_sha256": "72765208ef7562738cd55e75aedaf9b4e3ce8422667e07c2a7b88c5dd3b97cc9",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.2662,
+          "dev_acc": 0.6908,
+          "dev_macro_f1": 0.294
+        },
+        {
+          "epoch": 2,
+          "train_loss": 1.0738,
+          "dev_acc": 0.5362,
+          "dev_macro_f1": 0.3029
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.7724,
+          "dev_acc": 0.6151,
+          "dev_macro_f1": 0.3485
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.4343,
+          "dev_acc": 0.602,
+          "dev_macro_f1": 0.3481
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.2702,
+          "dev_acc": 0.602,
+          "dev_macro_f1": 0.3231
+        },
+        {
+          "epoch": 6,
+          "train_loss": 0.1579,
+          "dev_acc": 0.5822,
+          "dev_macro_f1": 0.3141
+        }
+      ],
+      "dev": {
+        "n": 304,
+        "correct": 187,
+        "accuracy": 0.6151,
+        "macro_f1": 0.3485,
+        "balanced_accuracy": 0.3472,
+        "per_class_recall": {
+          "supported": 0.4333,
+          "refuted": 0.7734,
+          "insufficient_evidence": 0.1154,
+          "conflicting_evidence": 0.0667
+        },
+        "class_counts": {
+          "refuted": 203,
+          "conflicting_evidence": 15,
+          "insufficient_evidence": 26,
+          "supported": 60
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 25,
+            "supported": 26,
+            "conflicting_evidence": 6,
+            "insufficient_evidence": 3
+          },
+          "refuted": {
+            "conflicting_evidence": 10,
+            "refuted": 157,
+            "insufficient_evidence": 10,
+            "supported": 26
+          },
+          "insufficient_evidence": {
+            "refuted": 16,
+            "supported": 4,
+            "conflicting_evidence": 3,
+            "insufficient_evidence": 3
+          },
+          "conflicting_evidence": {
+            "refuted": 8,
+            "supported": 5,
+            "conflicting_evidence": 1,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.5593,
+          0.6681
+        ],
+        "coverage": 1.0,
+        "ece": 0.0992,
+        "brier": 0.5521
+      },
+      "test_uncalibrated": {
+        "n": 376,
+        "correct": 198,
+        "accuracy": 0.5266,
+        "macro_f1": 0.2873,
+        "balanced_accuracy": 0.2855,
+        "per_class_recall": {
+          "supported": 0.2143,
+          "refuted": 0.7114,
+          "insufficient_evidence": 0.1053,
+          "conflicting_evidence": 0.1111
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 59,
+            "supported": 18,
+            "insufficient_evidence": 7
+          },
+          "refuted": {
+            "refuted": 175,
+            "conflicting_evidence": 14,
+            "insufficient_evidence": 13,
+            "supported": 44
+          },
+          "insufficient_evidence": {
+            "refuted": 14,
+            "supported": 3,
+            "insufficient_evidence": 2
+          },
+          "conflicting_evidence": {
+            "refuted": 19,
+            "supported": 4,
+            "conflicting_evidence": 3,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.4761,
+          0.5765
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.7959,
+        "ece": 0.1567,
+        "brier": 0.6462
+      },
+      "test": {
+        "n": 376,
+        "correct": 198,
+        "accuracy": 0.5266,
+        "macro_f1": 0.2873,
+        "balanced_accuracy": 0.2855,
+        "per_class_recall": {
+          "supported": 0.2143,
+          "refuted": 0.7114,
+          "insufficient_evidence": 0.1053,
+          "conflicting_evidence": 0.1111
+        },
+        "class_counts": {
+          "refuted": 246,
+          "supported": 84,
+          "insufficient_evidence": 19,
+          "conflicting_evidence": 27
+        },
+        "confusion": {
+          "supported": {
+            "refuted": 59,
+            "supported": 18,
+            "insufficient_evidence": 7
+          },
+          "refuted": {
+            "refuted": 175,
+            "conflicting_evidence": 14,
+            "insufficient_evidence": 13,
+            "supported": 44
+          },
+          "insufficient_evidence": {
+            "refuted": 14,
+            "supported": 3,
+            "insufficient_evidence": 2
+          },
+          "conflicting_evidence": {
+            "refuted": 19,
+            "supported": 4,
+            "conflicting_evidence": 3,
+            "insufficient_evidence": 1
+          }
+        },
+        "wilson95": [
+          0.4761,
+          0.5765
+        ],
+        "coverage": 1.0,
+        "decisive_with_evidence_rate": 1.0,
+        "correct_decisive_with_gold_evidence_rate": 0.7959,
+        "ece": 0.0327,
+        "brier": 0.616
+      }
+    }
+  ],
+  "vitaminc_auxiliary_pair_stance": [
+    {
+      "model": "hybrid_claim_evidence_net",
+      "seed": 17,
+      "device": "cpu",
+      "params": 561407,
+      "epochs_ran": 4,
+      "elapsed_sec": 11.29,
+      "temperature": 0.95,
+      "checkpoint": ".cache/models/news/vitaminc/hybrid_claim_evidence_net_seed17.pt",
+      "checkpoint_sha256": "4c9531c721899f72df805e6e27757339fc9c9d1081048c90ee65b3862a44341a",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.0527,
+          "dev_acc": 0.4649,
+          "dev_macro_f1": 0.461
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.8784,
+          "dev_acc": 0.4589,
+          "dev_macro_f1": 0.4572
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.6727,
+          "dev_acc": 0.4429,
+          "dev_macro_f1": 0.4406
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.4987,
+          "dev_acc": 0.4329,
+          "dev_macro_f1": 0.435
+        }
+      ],
+      "dev": {
+        "n": 499,
+        "correct": 232,
+        "accuracy": 0.4649,
+        "macro_f1": 0.461,
+        "balanced_accuracy": 0.4643,
+        "per_class_recall": {
+          "supports": 0.3547,
+          "refutes": 0.5455,
+          "neutral": 0.4929
+        },
+        "class_counts": {
+          "supports": 172,
+          "refutes": 187,
+          "neutral": 140
+        },
+        "confusion": {
+          "supports": {
+            "neutral": 39,
+            "refutes": 72,
+            "supports": 61
+          },
+          "refutes": {
+            "refutes": 102,
+            "neutral": 43,
+            "supports": 42
+          },
+          "neutral": {
+            "neutral": 69,
+            "refutes": 52,
+            "supports": 19
+          }
+        },
+        "wilson95": [
+          0.4216,
+          0.5088
+        ],
+        "coverage": 1.0,
+        "ece": 0.0146,
+        "brier": 0.6227
+      },
+      "test_uncalibrated": {
+        "n": 1334,
+        "correct": 627,
+        "accuracy": 0.47,
+        "macro_f1": 0.4577,
+        "balanced_accuracy": 0.4575,
+        "per_class_recall": {
+          "supports": 0.3893,
+          "refutes": 0.4194,
+          "neutral": 0.5636
+        },
+        "class_counts": {
+          "supports": 393,
+          "refutes": 391,
+          "neutral": 550
+        },
+        "confusion": {
+          "supports": {
+            "refutes": 131,
+            "neutral": 109,
+            "supports": 153
+          },
+          "refutes": {
+            "refutes": 164,
+            "neutral": 98,
+            "supports": 129
+          },
+          "neutral": {
+            "supports": 129,
+            "neutral": 310,
+            "refutes": 111
+          }
+        },
+        "wilson95": [
+          0.4434,
+          0.4968
+        ],
+        "coverage": 1.0,
+        "ece": 0.0287,
+        "brier": 0.613
+      },
+      "test": {
+        "n": 1334,
+        "correct": 627,
+        "accuracy": 0.47,
+        "macro_f1": 0.4577,
+        "balanced_accuracy": 0.4575,
+        "per_class_recall": {
+          "supports": 0.3893,
+          "refutes": 0.4194,
+          "neutral": 0.5636
+        },
+        "class_counts": {
+          "supports": 393,
+          "refutes": 391,
+          "neutral": 550
+        },
+        "confusion": {
+          "supports": {
+            "refutes": 131,
+            "neutral": 109,
+            "supports": 153
+          },
+          "refutes": {
+            "refutes": 164,
+            "neutral": 98,
+            "supports": 129
+          },
+          "neutral": {
+            "supports": 129,
+            "neutral": 310,
+            "refutes": 111
+          }
+        },
+        "wilson95": [
+          0.4434,
+          0.4968
+        ],
+        "coverage": 1.0,
+        "ece": 0.0307,
+        "brier": 0.6126
+      }
+    },
+    {
+      "model": "hybrid_claim_evidence_net",
+      "seed": 43,
+      "device": "cpu",
+      "params": 561407,
+      "epochs_ran": 5,
+      "elapsed_sec": 14.02,
+      "temperature": 1.65,
+      "checkpoint": ".cache/models/news/vitaminc/hybrid_claim_evidence_net_seed43.pt",
+      "checkpoint_sha256": "b6bc670dc0a7606862eb211dcfc4f64fa6eb581cf49112f277554d8f312e6c7a",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.0491,
+          "dev_acc": 0.4589,
+          "dev_macro_f1": 0.4576
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.8686,
+          "dev_acc": 0.477,
+          "dev_macro_f1": 0.477
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.6693,
+          "dev_acc": 0.4629,
+          "dev_macro_f1": 0.4616
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.4902,
+          "dev_acc": 0.4569,
+          "dev_macro_f1": 0.4505
+        },
+        {
+          "epoch": 5,
+          "train_loss": 0.3682,
+          "dev_acc": 0.4649,
+          "dev_macro_f1": 0.4672
+        }
+      ],
+      "dev": {
+        "n": 499,
+        "correct": 238,
+        "accuracy": 0.477,
+        "macro_f1": 0.477,
+        "balanced_accuracy": 0.4899,
+        "per_class_recall": {
+          "supports": 0.4419,
+          "refutes": 0.385,
+          "neutral": 0.6429
+        },
+        "class_counts": {
+          "supports": 172,
+          "refutes": 187,
+          "neutral": 140
+        },
+        "confusion": {
+          "supports": {
+            "supports": 76,
+            "refutes": 48,
+            "neutral": 48
+          },
+          "refutes": {
+            "neutral": 55,
+            "supports": 60,
+            "refutes": 72
+          },
+          "neutral": {
+            "neutral": 90,
+            "refutes": 29,
+            "supports": 21
+          }
+        },
+        "wilson95": [
+          0.4335,
+          0.5208
+        ],
+        "coverage": 1.0,
+        "ece": 0.013,
+        "brier": 0.612
+      },
+      "test_uncalibrated": {
+        "n": 1334,
+        "correct": 632,
+        "accuracy": 0.4738,
+        "macro_f1": 0.4515,
+        "balanced_accuracy": 0.4545,
+        "per_class_recall": {
+          "supports": 0.4606,
+          "refutes": 0.2864,
+          "neutral": 0.6164
+        },
+        "class_counts": {
+          "supports": 393,
+          "refutes": 391,
+          "neutral": 550
+        },
+        "confusion": {
+          "supports": {
+            "refutes": 88,
+            "neutral": 124,
+            "supports": 181
+          },
+          "refutes": {
+            "refutes": 112,
+            "supports": 189,
+            "neutral": 90
+          },
+          "neutral": {
+            "neutral": 339,
+            "supports": 146,
+            "refutes": 65
+          }
+        },
+        "wilson95": [
+          0.4471,
+          0.5006
+        ],
+        "coverage": 1.0,
+        "ece": 0.1169,
+        "brier": 0.6126
+      },
+      "test": {
+        "n": 1334,
+        "correct": 632,
+        "accuracy": 0.4738,
+        "macro_f1": 0.4515,
+        "balanced_accuracy": 0.4545,
+        "per_class_recall": {
+          "supports": 0.4606,
+          "refutes": 0.2864,
+          "neutral": 0.6164
+        },
+        "class_counts": {
+          "supports": 393,
+          "refutes": 391,
+          "neutral": 550
+        },
+        "confusion": {
+          "supports": {
+            "refutes": 88,
+            "neutral": 124,
+            "supports": 181
+          },
+          "refutes": {
+            "refutes": 112,
+            "supports": 189,
+            "neutral": 90
+          },
+          "neutral": {
+            "neutral": 339,
+            "supports": 146,
+            "refutes": 65
+          }
+        },
+        "wilson95": [
+          0.4471,
+          0.5006
+        ],
+        "coverage": 1.0,
+        "ece": 0.0753,
+        "brier": 0.5977
+      }
+    },
+    {
+      "model": "hybrid_claim_evidence_net",
+      "seed": 89,
+      "device": "cpu",
+      "params": 561407,
+      "epochs_ran": 4,
+      "elapsed_sec": 11.03,
+      "temperature": 1.1,
+      "checkpoint": ".cache/models/news/vitaminc/hybrid_claim_evidence_net_seed89.pt",
+      "checkpoint_sha256": "cffd3b5feafab99013cc0e2b398fb485393823b05878484d0941bd81268c65e3",
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 1.0497,
+          "dev_acc": 0.489,
+          "dev_macro_f1": 0.4897
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.8798,
+          "dev_acc": 0.4489,
+          "dev_macro_f1": 0.4343
+        },
+        {
+          "epoch": 3,
+          "train_loss": 0.6657,
+          "dev_acc": 0.479,
+          "dev_macro_f1": 0.4749
+        },
+        {
+          "epoch": 4,
+          "train_loss": 0.4855,
+          "dev_acc": 0.4729,
+          "dev_macro_f1": 0.473
+        }
+      ],
+      "dev": {
+        "n": 499,
+        "correct": 244,
+        "accuracy": 0.489,
+        "macro_f1": 0.4897,
+        "balanced_accuracy": 0.4996,
+        "per_class_recall": {
+          "supports": 0.4477,
+          "refutes": 0.4225,
+          "neutral": 0.6286
+        },
+        "class_counts": {
+          "supports": 172,
+          "refutes": 187,
+          "neutral": 140
+        },
+        "confusion": {
+          "supports": {
+            "neutral": 45,
+            "refutes": 50,
+            "supports": 77
+          },
+          "refutes": {
+            "neutral": 51,
+            "supports": 57,
+            "refutes": 79
+          },
+          "neutral": {
+            "neutral": 88,
+            "refutes": 19,
+            "supports": 33
+          }
+        },
+        "wilson95": [
+          0.4454,
+          0.5328
+        ],
+        "coverage": 1.0,
+        "ece": 0.0219,
+        "brier": 0.6095
+      },
+      "test_uncalibrated": {
+        "n": 1334,
+        "correct": 673,
+        "accuracy": 0.5045,
+        "macro_f1": 0.4819,
+        "balanced_accuracy": 0.4837,
+        "per_class_recall": {
+          "supports": 0.458,
+          "refutes": 0.335,
+          "neutral": 0.6582
+        },
+        "class_counts": {
+          "supports": 393,
+          "refutes": 391,
+          "neutral": 550
+        },
+        "confusion": {
+          "supports": {
+            "refutes": 87,
+            "supports": 180,
+            "neutral": 126
+          },
+          "refutes": {
+            "supports": 139,
+            "neutral": 121,
+            "refutes": 131
+          },
+          "neutral": {
+            "supports": 136,
+            "neutral": 362,
+            "refutes": 52
+          }
+        },
+        "wilson95": [
+          0.4777,
+          0.5313
+        ],
+        "coverage": 1.0,
+        "ece": 0.0366,
+        "brier": 0.5953
+      },
+      "test": {
+        "n": 1334,
+        "correct": 673,
+        "accuracy": 0.5045,
+        "macro_f1": 0.4819,
+        "balanced_accuracy": 0.4837,
+        "per_class_recall": {
+          "supports": 0.458,
+          "refutes": 0.335,
+          "neutral": 0.6582
+        },
+        "class_counts": {
+          "supports": 393,
+          "refutes": 391,
+          "neutral": 550
+        },
+        "confusion": {
+          "supports": {
+            "refutes": 87,
+            "supports": 180,
+            "neutral": 126
+          },
+          "refutes": {
+            "supports": 139,
+            "neutral": 121,
+            "refutes": 131
+          },
+          "neutral": {
+            "supports": 136,
+            "neutral": 362,
+            "refutes": 52
+          }
+        },
+        "wilson95": [
+          0.4777,
+          0.5313
+        ],
+        "coverage": 1.0,
+        "ece": 0.0484,
+        "brier": 0.598
+      }
+    }
+  ]
+}

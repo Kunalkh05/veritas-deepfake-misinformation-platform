@@ -10,7 +10,7 @@ from veritas.schemas import (
     EvidenceItem,
     ProvenanceMatch,
 )
-from veritas.text.normalize import extract_structured_entities
+from veritas.text.normalize import events_compatible, extract_structured_entities, tokenize_multilingual
 
 
 def _parse_iso(ts: str | None) -> datetime | None:
@@ -149,7 +149,7 @@ def evaluate_context(
     # Check event and who from provenance or evidence
     c_events = c_ent.get("events") or []
     if best_match and best_match.original_event and c_events:
-        if best_match.original_event.lower() not in {x.lower() for x in c_events}:
+        if not events_compatible(c_events, best_match.original_event):
             msg = f"Event mismatch: caption implies {c_events}, provenance records '{best_match.original_event}'."
             conflicts.append(msg)
             fields.append(
@@ -162,13 +162,18 @@ def evaluate_context(
                 )
             )
         else:
+            exact_event = best_match.original_event.lower() in {x.lower() for x in c_events}
             fields.append(
                 ContextFieldCheck(
                     field="event",
                     status="consistent",
                     claimed=", ".join(c_events),
                     observed=best_match.original_event,
-                    reason="Event label matches provenance record.",
+                    reason=(
+                        "Event label matches provenance record."
+                        if exact_event
+                        else f"Event term {c_events} is compatible with provenance event '{best_match.original_event}'."
+                    ),
                 )
             )
     else:
@@ -181,6 +186,71 @@ def evaluate_context(
                 reason="Insufficient provenance to verify event depiction (a reused clip does not prove whether a separate event occurred).",
             )
         )
+
+    # What check: verify specific caption assertion (quantities, polarity, action) against provenance caption / evidence
+    refuted_ev_ids = list(dict.fromkeys(eid for cl in claims if cl.verdict == "refuted" for eid in cl.evidence_ids))
+    supported_ev_ids = list(dict.fromkeys(eid for cl in claims if cl.verdict == "supported" for eid in cl.evidence_ids))
+    conflict_ev_ids = list(dict.fromkeys(eid for cl in claims if cl.verdict == "conflicting_evidence" for eid in cl.evidence_ids))
+    what_status = "insufficient_evidence"
+    what_observed: str | None = best_match.original_caption if best_match else None
+    what_ev_ids: list[str] = []
+    what_reason = "No provenance caption or decisive evidence available to verify the specific assertion."
+
+    if refuted_ev_ids:
+        what_status = "misleading"
+        what_ev_ids = refuted_ev_ids
+        what_reason = "Evidence passages refute factual details asserted in the caption."
+    elif best_match and best_match.original_caption:
+        p_ent = extract_structured_entities(best_match.original_caption, as_of=None)
+        p_events = p_ent.get("events") or []
+        what_conflicts: list[str] = []
+        # Check quantity mismatches on matching explicit units
+        for cq in (c_ent.get("quantities") or []):
+            same_unit = [pq for pq in (p_ent.get("quantities") or []) if pq["unit"] == cq["unit"] and cq["unit"] != "count"]
+            if same_unit and not any(
+                abs(cq["value"] - pq["value"]) <= max(0.01, 0.02 * max(abs(cq["value"]), abs(pq["value"]), 1.0))
+                for pq in same_unit
+            ):
+                what_conflicts.append(f"quantity mismatch ({cq['raw']} vs {same_unit[0]['raw']})")
+        # Check topic/event incompatibility against original caption text
+        if c_events and p_events and not any(events_compatible(c_events, pe) for pe in p_events):
+            what_conflicts.append(f"subject mismatch ({c_events} vs {p_events})")
+        # Token overlap for caption assertion check
+        c_toks = {t for t in tokenize_multilingual(caption) if len(t) >= 3}
+        p_toks = {t for t in tokenize_multilingual(best_match.original_caption) if len(t) >= 3}
+        overlap = len(c_toks & p_toks) / max(1, len(c_toks))
+        if bool(c_ent.get("negated")) != bool(p_ent.get("negated")) and overlap >= 0.4:
+            what_conflicts.append("negation polarity mismatch with provenance caption")
+        if what_conflicts:
+            msg = f"Assertion mismatch ('what'): {'; '.join(what_conflicts)}."
+            what_status = "misleading"
+            what_reason = msg
+            conflicts.append(msg)
+        elif (c_events and p_events and any(events_compatible(c_events, pe) for pe in p_events)) or overlap >= 0.35:
+            what_status = "consistent"
+            what_reason = "Caption assertion aligns with matched provenance caption."
+        else:
+            what_status = "insufficient_evidence"
+            what_reason = "Provenance caption lacks sufficient overlap to confirm the specific assertion."
+    elif conflict_ev_ids:
+        what_status = "insufficient_evidence"
+        what_ev_ids = conflict_ev_ids
+        what_reason = "Retrieved sources disagree on the specific factual assertion in the caption."
+    elif supported_ev_ids:
+        what_status = "consistent"
+        what_ev_ids = supported_ev_ids
+        what_reason = "Retrieved evidence supports the factual assertion in the caption."
+
+    fields.append(
+        ContextFieldCheck(
+            field="what",
+            status=what_status,  # type: ignore[arg-type]
+            claimed=caption[:160],
+            observed=what_observed[:160] if what_observed else None,
+            reason=what_reason,
+            evidence_ids=what_ev_ids,
+        )
+    )
 
     # Who & What & Source & Possible Omission (S44)
     c_ppl = c_ent.get("people") or []
@@ -222,8 +292,7 @@ def evaluate_context(
         )
     )
 
-    # Check if any caption claim was refuted directly by evidence
-    refuted_ev_ids = [eid for cl in claims if cl.verdict == "refuted" for eid in cl.evidence_ids]
+    # Overall status combining provenance conflicts and caption claim verdicts
     if conflicts:
         status = "misleading"
         summary = f"Context mismatch detected across {len(conflicts)} check(s): {conflicts[0]}"

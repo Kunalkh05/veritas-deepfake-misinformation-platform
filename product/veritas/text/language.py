@@ -7,14 +7,23 @@ DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
 LATIN_RE = re.compile(r"[A-Za-z]")
 
 MARATHI_MARKERS = {
-    "आहे", "नाही", "आणि", "मध्ये", "होते", "झाले", "करण्यात", "यांनी", "म्हणाले", "येथे",
-    "त्या", "पुणे", "नागपूर", "मुंबई", "महाराष्ट्र", "आज", "काल", "नाहीत", "केले", "असून",
-    "आल्याचे", "घोषणा", "पाऊस", "पूर",
+    "आहे", "आहेत", "नाही", "आणि", "मध्ये", "होता", "होती", "होते",
+    "झाला", "झाली", "झाले", "झालेली", "करण्यात", "करून", "यांनी", "म्हणाले", "म्हणून",
+    "येथे", "येथील", "येतील", "त्या", "त्याच्या", "त्यांची", "त्यांचे",
+    "पुणे", "नागपूर", "मुंबई", "महाराष्ट्र", "राज्यात", "शहरातील", "जिल्ह्यात",
+    "नाहीत", "केला", "केली", "केले", "गेला", "गेली", "गेले", "दिला", "दिली", "दिले",
+    "असून", "असलेल्या", "आल्या", "आल्याचे", "सांगितले", "सुरू", "स्थानके", "प्रवाशांसाठी",
+    "पाऊस", "पूर", "महापालिका", "टप्पा", "विस्तार", "निवडणूक", "पाहिजे", "नुकतेच", "कोसळला",
+    "आज", "काल", "घोषणा",
 }
+MARATHI_DISTINCTIVE = MARATHI_MARKERS - {"आज", "काल", "घोषणा", "मुंबई"}
 HINDI_MARKERS = {
-    "है", "हैं", "नहीं", "और", "में", "था", "थे", "हुआ", "किया", "ने", "को", "से", "पर",
-    "यह", "वह", "कहा", "आज", "कल", "भारत", "दिल्ली", "बारिश", "बाढ़", "सरकार", "का", "की", "के",
+    "है", "हैं", "नहीं", "और", "में", "था", "थी", "थे", "हुआ", "हुई", "हुए",
+    "किया", "गया", "गई", "गए", "दिया", "ने", "को", "से", "पर",
+    "यह", "वह", "कहा", "आज", "कल", "भारत", "दिल्ली", "बारिश", "बाढ़", "सरकार",
+    "का", "की", "के", "अधिकारियों", "वीडियो", "शेयर", "शुरू", "कोई",
 }
+HINDI_DISTINCTIVE = HINDI_MARKERS - {"आज"}
 HINGLISH_MARKERS = {
     "hai", "nahi", "nahin", "kya", "aaj", "kal", "mein", "aur", "tha", "hui", "hua",
     "baarish", "barish", "baadh", "sarkar", "video", "photo", "sach", "jhoot", "yaar",
@@ -43,14 +52,20 @@ def detect_language(text: str, hint: str | None = None) -> tuple[str, float, lis
 
     tokens_lower = set(re.findall(r"[^\s.,!?;:\"'()\[\]{}]+", text.lower()))
     if dev_count > 0:
-        mr_hits = len(tokens_lower & MARATHI_MARKERS)
-        hi_hits = len(tokens_lower & HINDI_MARKERS)
+        mr_hits = len(tokens_lower & MARATHI_DISTINCTIVE)
+        hi_hits = len(tokens_lower & HINDI_DISTINCTIVE)
+        # Fallback to full sets only when distinctive markers tie at zero
+        if mr_hits == 0 and hi_hits == 0:
+            mr_hits = len(tokens_lower & MARATHI_MARKERS)
+            hi_hits = len(tokens_lower & HINDI_MARKERS)
         if lat_count / total > 0.2:
             notes.append("devanagari_latin_code_mix")
         if mr_hits > hi_hits:
             return "mr", min(0.95, 0.6 + 0.1 * mr_hits), notes + ["devanagari_marathi_markers"]
-        if hi_hits > 0:
+        if hi_hits > mr_hits:
             return "hi", min(0.95, 0.6 + 0.1 * hi_hits), notes + ["devanagari_hindi_markers"]
+        if hi_hits > 0:
+            return "hi", 0.58, notes + ["devanagari_ambiguous_shared_markers"]
         # Check Marathi-specific Devanagari letters (ळ, ऱ)
         if "ळ" in text or "ऱ" in text:
             return "mr", 0.72, notes + ["marathi_specific_grapheme"]

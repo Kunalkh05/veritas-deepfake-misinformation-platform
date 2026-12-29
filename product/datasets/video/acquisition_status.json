@@ -1,0 +1,191 @@
+{
+  "task": "video",
+  "checked_at": "2026-12-26",
+  "status": "BLOCKED",
+  "summary": "No open-license, non-gated, provenance-verified real+manipulated video deepfake dataset with >=100 clips fits within the 8 GiB shared asset budget without bypassing gates or accepting terms on the owner's behalf.",
+  "local_videos_found": 0,
+  "local_budget_gib_shared": 8.0,
+  "investigated_sources": [
+    {
+      "name": "FaceForensics++ (incl. Google DFD)",
+      "official_url": "https://github.com/ondyari/FaceForensics",
+      "access": "gated_request_form",
+      "license": "FaceForensics Terms of Use (research/non-commercial; code MIT)",
+      "size_note": "c23 subset tens of GB; raw >100 GB",
+      "decision": "BLOCKED_REQUIRES_OWNER_APPROVAL",
+      "scope": "face_edits"
+    },
+    {
+      "name": "Celeb-DF (v2)",
+      "official_url": "https://github.com/yuezunli/celeb-deepfakeforensics",
+      "access": "gated_request_form",
+      "license": "Terms to Use Celeb-DF (academic research only)",
+      "size_note": "~5,639 fake + 590 real videos",
+      "decision": "BLOCKED_REQUIRES_OWNER_APPROVAL",
+      "scope": "face_edits"
+    },
+    {
+      "name": "DFDC (Meta)",
+      "official_url": "https://ai.meta.com/datasets/dfdc/",
+      "access": "gated_terms_and_account",
+      "license": "DFDC Competition / Research Terms (consenting actors)",
+      "size_note": "full >470 GB; preview >5 GB",
+      "decision": "BLOCKED_TERMS_AND_SIZE",
+      "scope": "face_edits"
+    },
+    {
+      "name": "FakeAVCeleb",
+      "official_url": "https://github.com/DASH-Lab/FakeAVCeleb",
+      "access": "gated_request_form",
+      "license": "Academic research license + citation",
+      "size_note": "multi-GB audio-video deepfakes",
+      "decision": "BLOCKED_REQUIRES_OWNER_APPROVAL",
+      "scope": "face_edits_and_audio"
+    },
+    {
+      "name": "FFIW10K",
+      "official_url": "https://github.com/tfzhou/FFIW",
+      "access": "gated_request_form",
+      "license": "Terms to Use (institutional email preferred)",
+      "size_note": "multi-GB",
+      "decision": "BLOCKED_REQUIRES_OWNER_APPROVAL",
+      "scope": "face_edits"
+    },
+    {
+      "name": "KoDF",
+      "official_url": "https://moneybrain-research.github.io/kodf",
+      "access": "gated_request_form_or_aihub",
+      "license": "Research application required",
+      "size_note": "large multi-GB archive",
+      "decision": "BLOCKED_REQUIRES_OWNER_APPROVAL",
+      "scope": "face_edits"
+    },
+    {
+      "name": "ControlNet/LAV-DF",
+      "official_url": "https://huggingface.co/datasets/ControlNet/LAV-DF",
+      "access": "gated_auto_hf_terms",
+      "license": "cc-by-nc-4.0 (per card; HF gated=auto)",
+      "size_note": "100K<n<1M",
+      "decision": "BLOCKED_GATED_HF_DO_NOT_BYPASS",
+      "scope": "localized_av_edits"
+    },
+    {
+      "name": "SynthForensics/SynthForensics",
+      "official_url": "https://huggingface.co/datasets/SynthForensics/SynthForensics",
+      "access": "gated_auto_hf_terms",
+      "license": "cc-by-nc-4.0 (code MIT)",
+      "size_note": "20,445 synthetic videos (~81,780 files across 4 compression levels); reals sourced separately from gated FF++/DFD",
+      "decision": "BLOCKED_GATED_AND_REALS_EXTERNAL",
+      "scope": "whole_synthetic_video"
+    },
+    {
+      "name": "SynthForensics/SynthForensics_sample",
+      "official_url": "https://huggingface.co/datasets/SynthForensics/SynthForensics_sample",
+      "access": "open_non_gated",
+      "license": "cc-by-nc-4.0 (code MIT)",
+      "size_note": "10 videos/generator across 8 T2V + 7 I2V generators (4 compression levels)",
+      "decision": "REJECTED_SYNTHETIC_ONLY_NO_AUTHENTIC_CLASS",
+      "scope": "whole_synthetic_video"
+    },
+    {
+      "name": "belkhir-nacim/deepfake-videos",
+      "official_url": "https://huggingface.co/datasets/belkhir-nacim/deepfake-videos",
+      "access": "gated_manual",
+      "license": "cc-by-4.0 (tag on aggregator repo)",
+      "size_note": "100K<n<1M",
+      "decision": "BLOCKED_GATED_MANUAL",
+      "scope": "mixed"
+    },
+    {
+      "name": "tikultra/tiktok-ai-generated-videos-c2pa",
+      "official_url": "https://huggingface.co/datasets/tikultra/tiktok-ai-generated-videos-c2pa",
+      "access": "open_metadata_control_slice_gated",
+      "license": "cc-by-nc-4.0",
+      "size_note": "metadata parquet + external TikTok CDN URLs; positive+control slice is gated=manual",
+      "decision": "REJECTED_NO_LOCAL_MP4_AND_CONTROL_GATED",
+      "scope": "whole_synthetic_video"
+    },
+    {
+      "name": "GenVideo / GenVideo-100K (DeMamba)",
+      "official_url": "https://github.com/chenhaoxing/DeMamba",
+      "access": "modelscope_external",
+      "license": "Apache-2.0 (code); real videos require Kinetics-400 / Youku-mPLUG / MSR-VTT",
+      "size_note": "10K/category, far exceeds 8 GiB budget",
+      "decision": "REJECTED_SIZE_BUDGET_EXCEEDED",
+      "scope": "whole_synthetic_video"
+    },
+    {
+      "name": "UniDataPro/deepfake-videos-dataset",
+      "official_url": "https://huggingface.co/datasets/UniDataPro/deepfake-videos-dataset",
+      "access": "open_non_gated",
+      "license": "cc-by-nc-nd-4.0",
+      "size_note": "5 real + 5 fake commercial teaser clips (~69 MB total)",
+      "decision": "REJECTED_TOO_SMALL_COMMERCIAL_TEASER",
+      "scope": "face_edits"
+    },
+    {
+      "name": "angads24/deepfake-video",
+      "official_url": "https://huggingface.co/datasets/angads24/deepfake-video",
+      "access": "open_non_gated",
+      "license": "claimed cc-by-sa-4.0 (33-byte README, unverified)",
+      "size_note": "200 real + 200 fake (~2.93 GB); filenames match Google DFD (01_02__outside_talking_still_laughing__YVGY8LOK.mp4, 01__exit_phone_room.mp4)",
+      "decision": "REJECTED_UNAUTHORIZED_REUPLOAD_OF_GATED_DFD",
+      "scope": "face_edits"
+    },
+    {
+      "name": "gonnerthetooner/deepfake_video_data",
+      "official_url": "https://huggingface.co/datasets/gonnerthetooner/deepfake_video_data",
+      "access": "open_non_gated",
+      "license": "none_declared",
+      "size_note": "folders named celebdf_v2 and google_dfd",
+      "decision": "REJECTED_UNAUTHORIZED_MIRROR_NO_LICENSE",
+      "scope": "face_edits"
+    },
+    {
+      "name": "not-human-s1/DeepTrust-AI-Real-vs-Fake-Videos-Datasets-v1",
+      "official_url": "https://huggingface.co/datasets/not-human-s1/DeepTrust-AI-Real-vs-Fake-Videos-Datasets-v1",
+      "access": "open_non_gated",
+      "license": "mit (21-byte README, zero provenance)",
+      "size_note": "27.17 GB single zip",
+      "decision": "REJECTED_OVERSIZED_AND_UNVERIFIED_PROVENANCE",
+      "scope": "unspecified"
+    },
+    {
+      "name": "sshaiton/GenVideo-50k-shard",
+      "official_url": "https://huggingface.co/datasets/sshaiton/GenVideo-50k-shard",
+      "access": "open_non_gated",
+      "license": "mit (24-byte README, zero provenance)",
+      "size_note": "87 x ~1 GB shards (~87 GB)",
+      "decision": "REJECTED_OVERSIZED_AND_UNVERIFIED_PROVENANCE",
+      "scope": "whole_synthetic_video"
+    },
+    {
+      "name": "Sarim-Hash/video_DEEPFAKE_dataset",
+      "official_url": "https://huggingface.co/datasets/Sarim-Hash/video_DEEPFAKE_dataset",
+      "access": "open_non_gated",
+      "license": "none_declared",
+      "size_note": "4 real + 2 fake clips",
+      "decision": "REJECTED_TOO_SMALL_NO_LICENSE",
+      "scope": "unspecified"
+    },
+    {
+      "name": "KhangTruong/face-forgery-domain-eval",
+      "official_url": "https://huggingface.co/datasets/KhangTruong/face-forgery-domain-eval",
+      "access": "open_non_gated",
+      "license": "mit (FF++/Celeb-DF/CelebA sources)",
+      "size_note": "36 images (not videos)",
+      "decision": "REJECTED_IMAGES_NOT_VIDEOS_TOO_SMALL",
+      "scope": "face_edits"
+    },
+    {
+      "name": "yueying-117/ai-generated_video",
+      "official_url": "https://huggingface.co/datasets/yueying-117/ai-generated_video",
+      "access": "open_non_gated",
+      "license": "cc-by-nc-sa-4.0",
+      "size_note": "76 test clips for VQA (~1.06 GB zip)",
+      "decision": "REJECTED_VQA_TASK_NO_BINARY_LABELS",
+      "scope": "whole_synthetic_video"
+    }
+  ],
+  "next_remedy": "Owner submits official access request for FaceForensics++ (+ Google DFD) or Celeb-DF v2, or accepts ControlNet/LAV-DF / SynthForensics terms directly, places a bounded balanced subset (recommended >=600 clips for train/dev/cal/test with >=100 held-out test clips and >=10/class) under product/datasets/video/clips/, creates manifest.jsonl with clip/identity-disjoint groups, and runs product/veritas/training/train_video.py."
+}

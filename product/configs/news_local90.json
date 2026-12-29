@@ -1,0 +1,70 @@
+{
+  "task": "news",
+  "labels": [
+    "supported",
+    "refuted",
+    "insufficient_evidence",
+    "conflicting_evidence"
+  ],
+  "seeds": [17, 43, 89],
+  "max_epochs": 12,
+  "early_stop_patience": 3,
+  "batch_size": 32,
+  "num_workers": 0,
+  "top_k_retrieval": 5,
+  "candidates": [
+    "majority_baseline",
+    "bm25_structured",
+    "tfidf_logreg",
+    "evidence_pair_nn",
+    "hybrid_claim_evidence_net"
+  ],
+  "datasets": [
+    {
+      "name": "AVeriTeC",
+      "version": "main (NeurIPS 2023)",
+      "repository": "https://github.com/MichSchli/AVeriTeC",
+      "license": "CC BY-NC 4.0",
+      "role": "primary_real_world_news_benchmark",
+      "raw_files": {
+        "train.json": "ae5eda7c42ddf1695ef185a7ba1bc716928f5adf57103e4f78aae5f9afe00f9c",
+        "dev.json": "499793726b4a5406780928a3d9dedc48d6dd53de778f22437d129cacdb08e300"
+      },
+      "label_mapping": {
+        "Supported": "supported",
+        "Refuted": "refuted",
+        "Not Enough Evidence": "insufficient_evidence",
+        "Conflicting Evidence/Cherrypicking": "conflicting_evidence"
+      },
+      "label_mapping_caveat": "AVeriTeC combines conflicting evidence and cherry-picking in a single native label. Mapped transparently to conflicting_evidence for native 4-class evaluation; not claimed as pure multi-source contradiction."
+    },
+    {
+      "name": "VitaminC",
+      "version": "tals/vitaminc dev.jsonl",
+      "repository": "https://huggingface.co/datasets/tals/vitaminc",
+      "license": "CC BY-SA 3.0",
+      "role": "auxiliary_wikipedia_claim_evidence_pair_stance",
+      "label_mapping": {
+        "SUPPORTS": "supports",
+        "REFUTES": "refutes",
+        "NOT ENOUGH INFO": "neutral"
+      },
+      "caveat": "Wikipedia revision sentence pairs — evaluated strictly separately from real-world news claims."
+    },
+    {
+      "name": "IndicClaimBuster",
+      "repository": "https://github.com/pritampal98/indic-claim-buster",
+      "role": "blocked_multilingual_indic",
+      "status": "BLOCKED",
+      "reason": "Password-protected via Google Form (https://forms.gle/s6WbA7crJmhAH9WT6). Not downloaded; requires owner request."
+    }
+  ],
+  "leakage_controls": [
+    "No research PDFs used as news evidence",
+    "Excluded fact-checking domains and claim's own fact_checking_article from evidence corpus",
+    "Excluded justification, verdict, claim_types, fact_checking_strategies, and reporting_source from model inputs",
+    "Strict as_of cutoff using sanitized claim_date during BM25 retrieval",
+    "Connected-component grouping on normalized claim hash, fact_checking_article URL, and shared source_url across splits"
+  ],
+  "notes": "No cloud APIs, no pretrained LLMs, no synthetic fixtures counted as real benchmarks."
+}

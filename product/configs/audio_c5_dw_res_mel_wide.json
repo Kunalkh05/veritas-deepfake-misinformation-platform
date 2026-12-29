@@ -1,0 +1,36 @@
+{
+  "name": "audio_c5_dw_res_mel_wide",
+  "revision": "1.0.0",
+  "arch": "dw_res_cnn",
+  "model_kwargs": {
+    "num_classes": 2,
+    "in_channels": 2,
+    "base_channels": 32,
+    "dropout": 0.3
+  },
+  "feature_config": {
+    "feature_type": "log_mel_delta",
+    "n_mels": 64,
+    "max_frames": 192,
+    "n_fft": 512,
+    "hop_length": 160
+  },
+  "chunk_config": {
+    "enabled": true,
+    "chunk_sec": 3.0,
+    "hop_sec": 1.5,
+    "max_chunks": 6,
+    "aggregation": "energy_weighted"
+  },
+  "max_duration_sec": 12.0,
+  "batch_size": 32,
+  "lr": 0.001,
+  "weight_decay": 0.001,
+  "max_epochs": 12,
+  "early_stop_patience": 3,
+  "spec_aug_prob": 0.45,
+  "freq_mask_param": 8,
+  "time_mask_param": 20,
+  "label_smoothing": 0.05,
+  "use_class_weights": true
+}

@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "created_at": "2026-12-26T15:16:00+05:30",
+  "target": "90% ordinary accuracy on EACH of seeds (17, 43, 89) separately per task",
+  "seeds": [
+    17,
+    43,
+    89
+  ],
+  "hardware": "Apple M1 (8 cores, 8 GiB unified RAM, arm64 PyTorch 2.16.0)",
+  "budget": {
+    "max_hours": 8,
+    "max_new_assets_gib": 8,
+    "max_candidates_per_task": 6,
+    "max_epochs": 12,
+    "early_stop_patience": 3
+  },
+  "tasks": {
+    "image": {
+      "status": "ELIGIBLE",
+      "dataset": "CIFAKE (MIT, Bird & Lotfi 2023; deduplicated, base-ID-disjoint)",
+      "external_stress_dataset": "jhutter2/281_Genimage (360 JPEG-matched imgs, separate OOD report)",
+      "caveat": "CIFAKE is 32x32 CIFAR-10 vs SD1.4; does not represent high-res camera photography",
+      "labels": [
+        "camera",
+        "synthetic"
+      ],
+      "candidates": [
+        "mb_rgb_only",
+        "mb_rgb_fft",
+        "mb_rgb_fft_hp",
+        "dw_rgb_only",
+        "dw_rgb_fft_hp"
+      ]
+    },
+    "video": {
+      "status": "BLOCKED",
+      "reason": "All 20 audited public video deepfake benchmarks are gated (FF++/Celeb-DF/DFDC/LAV-DF/SynthForensics) or unauthorized mirrors",
+      "labels": [
+        "authentic",
+        "manipulated"
+      ]
+    },
+    "audio": {
+      "status": "ELIGIBLE",
+      "dataset": "SpeechAntiSpoofingBenchmarks/InTheWild (upstream CC-BY-NC-4.0, speaker-disjoint across 53 speakers)",
+      "external_stress_dataset": "SpeechAntiSpoofingBenchmarks/DFADD (MIT/VCTK, 5 diffusion/flow-matching TTS generators, 2 speakers)",
+      "labels": [
+        "bona_fide",
+        "spoof"
+      ],
+      "candidates": [
+        "audio_c1_spec_cnn",
+        "audio_c2_dw_res",
+        "audio_c3_dual_branch",
+        "audio_c4_dw_res_aug"
+      ]
+    },
+    "news": {
+      "status": "ELIGIBLE",
+      "dataset": "MichSchli/AVeriTeC (CC BY-NC 4.0, claim/component-disjoint, FC-URL answers stripped)",
+      "auxiliary_dataset": "VitaminC (CC BY-SA 3.0, page-disjoint pair-stance auxiliary eval)",
+      "blocked_indic": "IndicClaimBuster (password-protected Google Form)",
+      "labels": [
+        "supported",
+        "refuted",
+        "insufficient_evidence",
+        "conflicting_evidence"
+      ],
+      "candidates": [
+        "bm25_structured",
+        "evidence_pair_nn",
+        "hybrid_pair_nn"
+      ]
+    }
+  },
+  "split_counts": {
+    "audio:calibration:bona_fide": 167,
+    "audio:calibration:spoof": 156,
+    "audio:dev:bona_fide": 253,
+    "audio:dev:spoof": 200,
+    "audio:external:bona_fide": 300,
+    "audio:external:spoof": 750,
+    "audio:test:bona_fide": 258,
+    "audio:test:spoof": 200,
+    "audio:train:bona_fide": 994,
+    "audio:train:spoof": 793,
+    "image:calibration:camera": 500,
+    "image:calibration:synthetic": 500,
+    "image:dev:camera": 1000,
+    "image:dev:synthetic": 1000,
+    "image:test:camera": 1000,
+    "image:test:synthetic": 1000,
+    "image:train:camera": 8000,
+    "image:train:synthetic": 8000,
+    "news:calibration:conflicting_evidence": 14,
+    "news:calibration:insufficient_evidence": 27,
+    "news:calibration:refuted": 152,
+    "news:calibration:supported": 56,
+    "news:dev:conflicting_evidence": 15,
+    "news:dev:insufficient_evidence": 26,
+    "news:dev:refuted": 203,
+    "news:dev:supported": 60,
+    "news:test:conflicting_evidence": 27,
+    "news:test:insufficient_evidence": 19,
+    "news:test:refuted": 246,
+    "news:test:supported": 84,
+    "news:train:conflicting_evidence": 174,
+    "news:train:insufficient_evidence": 228,
+    "news:train:refuted": 1421,
+    "news:train:supported": 689
+  }
+}
