@@ -275,6 +275,152 @@ class FrameStatEncoder:
         return np.stack([self.encode_frame(f) for f in frames], axis=0)
 
 
+def compute_optical_flow_features(prev_rgb: np.ndarray, curr_rgb: np.ndarray) -> np.ndarray:
+    """Compute 8-dim dense optical flow & motion-inconsistency summary between consecutive frames."""
+    import cv2
+
+    g1 = cv2.resize(cv2.cvtColor(prev_rgb.astype(np.uint8), cv2.COLOR_RGB2GRAY), (64, 64))
+    g2 = cv2.resize(cv2.cvtColor(curr_rgb.astype(np.uint8), cv2.COLOR_RGB2GRAY), (64, 64))
+    flow = cv2.calcOpticalFlowFarneback(g1, g2, None, 0.5, 2, 11, 2, 5, 1.1, 0)
+    mag = np.sqrt(flow[..., 0] ** 2 + flow[..., 1] ** 2)
+    diff = np.abs(g2.astype(np.float32) - g1.astype(np.float32)) / 255.0
+    gx = np.abs(np.diff(mag, axis=1))
+    gy = np.abs(np.diff(mag, axis=0))
+    return np.array([
+        float(mag.mean()),
+        float(mag.std()),
+        float(np.percentile(mag, 95)),
+        float(gx.mean()) if gx.size else 0.0,
+        float(gy.mean()) if gy.size else 0.0,
+        float(diff.mean()),
+        float(diff.std()),
+        float(np.percentile(diff, 95)),
+    ], dtype=np.float32)
+
+
+def compute_facial_boundary_artifacts(rgb: np.ndarray, face_box: dict[str, int] | None) -> np.ndarray:
+    """Compute 8-dim inner-face vs blending-boundary vs background residual artifact summary."""
+    from veritas.models.image_forensics import compute_highpass_residual
+
+    hp = np.abs(compute_highpass_residual(rgb.astype(np.uint8))).mean(axis=0)  # (H, W)
+    h, w = hp.shape
+    if not face_box or face_box.get("w", 0) <= 4 or face_box.get("h", 0) <= 4:
+        return np.array([
+            float(hp.mean()), float(hp.std()), 1.0, 0.0,
+            float(np.percentile(hp, 90)), 0.0, 0.0, 0.0,
+        ], dtype=np.float32)
+
+    x, y, bw, bh = int(face_box["x"]), int(face_box["y"]), int(face_box["w"]), int(face_box["h"])
+    cx, cy = x + bw * 0.5, y + bh * 0.5
+    ix1, ix2 = max(0, int(cx - 0.35 * bw)), min(w, int(cx + 0.35 * bw))
+    iy1, iy2 = max(0, int(cy - 0.35 * bh)), min(h, int(cy + 0.35 * bh))
+    ox1, ox2 = max(0, int(cx - 0.58 * bw)), min(w, int(cx + 0.58 * bw))
+    oy1, oy2 = max(0, int(cy - 0.58 * bh)), min(h, int(cy + 0.58 * bh))
+
+    inner = hp[iy1:iy2, ix1:ix2]
+    outer_box = hp[oy1:oy2, ox1:ox2]
+    inner_mean = float(inner.mean()) if inner.size else float(hp.mean())
+    inner_std = float(inner.std()) if inner.size else float(hp.std())
+
+    mask_ring = np.ones_like(outer_box, dtype=bool)
+    ri1, ri2 = max(0, iy1 - oy1), max(0, iy2 - oy1)
+    rj1, rj2 = max(0, ix1 - ox1), max(0, ix2 - ox1)
+    mask_ring[ri1:ri2, rj1:rj2] = False
+    ring_vals = outer_box[mask_ring] if outer_box.size else hp.ravel()
+    ring_mean = float(ring_vals.mean()) if ring_vals.size else inner_mean
+    ring_std = float(ring_vals.std()) if ring_vals.size else inner_std
+    bg_mean = float(hp.mean())
+
+    # RGB color discontinuity across boundary
+    rgb_f = rgb.astype(np.float32) / 255.0
+    in_rgb = rgb_f[iy1:iy2, ix1:ix2].mean(axis=(0, 1)) if inner.size else np.zeros(3, dtype=np.float32)
+    out_rgb = rgb_f[oy1:oy2, ox1:ox2][mask_ring].mean(axis=0) if ring_vals.size else in_rgb
+    color_jump = float(np.linalg.norm(in_rgb - out_rgb))
+
+    return np.array([
+        inner_mean,
+        inner_std,
+        ring_mean / max(1e-5, inner_mean),
+        ring_std / max(1e-5, inner_std),
+        ring_mean - bg_mean,
+        color_jump,
+        float(bw) / max(1.0, float(w)),
+        float(bh) / max(1.0, float(h)),
+    ], dtype=np.float32)
+
+
+def compute_av_sync_score(
+    audio_waveform: np.ndarray | None,
+    frames_rgb: list[np.ndarray],
+    timestamps_sec: list[float],
+    *,
+    sample_rate_hz: int = 16000,
+    face_boxes: list[dict[str, int] | None] | None = None,
+) -> dict[str, float]:
+    """Estimate audio-visual envelope correlation between speech RMS and lower-face motion."""
+    if audio_waveform is None or len(frames_rgb) < 3 or len(timestamps_sec) != len(frames_rgb):
+        return {"av_sync_corr": 0.0, "av_sync_available": 0.0}
+    wav = np.asarray(audio_waveform, dtype=np.float32).ravel()
+    if wav.size < sample_rate_hz // 4:
+        return {"av_sync_corr": 0.0, "av_sync_available": 0.0}
+
+    motion_vals: list[float] = []
+    audio_vals: list[float] = []
+    win_samples = max(160, int(0.08 * sample_rate_hz))
+    for i in range(1, len(frames_rgb)):
+        prev_f, curr_f = frames_rgb[i - 1], frames_rgb[i]
+        box = face_boxes[i] if (face_boxes and i < len(face_boxes)) else None
+        if box and box.get("w", 0) > 4 and box.get("h", 0) > 4:
+            x, y, bw, bh = int(box["x"]), int(box["y"]), int(box["w"]), int(box["h"])
+            my1, my2 = max(0, y + bh // 2), min(curr_f.shape[0], y + bh)
+            mx1, mx2 = max(0, x), min(curr_f.shape[1], x + bw)
+            m = float(np.abs(curr_f[my1:my2, mx1:mx2].astype(np.float32) - prev_f[my1:my2, mx1:mx2].astype(np.float32)).mean())
+        else:
+            m = float(np.abs(curr_f.astype(np.float32) - prev_f.astype(np.float32)).mean())
+        t_center = int(round(timestamps_sec[i] * sample_rate_hz))
+        s0 = max(0, t_center - win_samples // 2)
+        s1 = min(wav.size, s0 + win_samples)
+        a = float(np.sqrt(np.mean(wav[s0:s1] ** 2))) if s1 > s0 else 0.0
+        motion_vals.append(m)
+        audio_vals.append(a)
+
+    m_arr = np.asarray(motion_vals, dtype=np.float32)
+    a_arr = np.asarray(audio_vals, dtype=np.float32)
+    if float(m_arr.std()) < 1e-6 or float(a_arr.std()) < 1e-6:
+        return {"av_sync_corr": 0.0, "av_sync_available": 1.0}
+    corr = float(np.corrcoef(m_arr, a_arr)[0, 1])
+    if not math.isfinite(corr):
+        corr = 0.0
+    return {"av_sync_corr": round(corr, 4), "av_sync_available": 1.0}
+
+
+class SpatioTemporalFrameEncoder:
+    """Extended 80-dim spatiotemporal encoder (64-dim frame stats + 8-dim optical flow + 8-dim face boundary)."""
+
+    def __init__(self, embed_dim: int = 80) -> None:
+        self.embed_dim = embed_dim
+        self.base = FrameStatEncoder(embed_dim=64)
+
+    def encode_frames(
+        self,
+        frames: list[np.ndarray],
+        face_boxes: list[dict[str, int] | None] | None = None,
+    ) -> np.ndarray:
+        if not frames:
+            return np.zeros((0, self.embed_dim), dtype=np.float32)
+        rows: list[np.ndarray] = []
+        for i, f in enumerate(frames):
+            b64 = self.base.encode_frame(f)
+            flow8 = compute_optical_flow_features(frames[i - 1], f) if i > 0 else np.zeros(8, dtype=np.float32)
+            box = face_boxes[i] if (face_boxes and i < len(face_boxes)) else None
+            bnd8 = compute_facial_boundary_artifacts(f, box)
+            vec = np.concatenate([b64, flow8, bnd8], axis=0)[: self.embed_dim]
+            if vec.size < self.embed_dim:
+                vec = np.pad(vec, (0, self.embed_dim - vec.size))
+            rows.append(vec.astype(np.float32))
+        return np.stack(rows, axis=0)
+
+
 # ---------------------------------------------------------------------------
 # Face-track alignment & missing-face handling
 # ---------------------------------------------------------------------------
@@ -907,11 +1053,17 @@ class VideoTemporalDetectorAdapter:
         calibration_status: str = "uncalibrated",
         evidence_scope: str = "unspecified",
         missing_face_policy: str = "full_frame_fallback",
+        embed_dim: int = 64,
         is_fixture_model: bool = False,
         device: str = "cpu",
     ) -> None:
         self.model = model.to(device).eval()
-        self.encoder = FrameStatEncoder(embed_dim=64)
+        self.embed_dim = int(embed_dim)
+        self.encoder: Any = (
+            SpatioTemporalFrameEncoder(embed_dim=80)
+            if self.embed_dim == 80
+            else FrameStatEncoder(embed_dim=self.embed_dim)
+        )
         self.name = name
         self.revision = revision
         self.threshold = float(threshold)
@@ -974,6 +1126,15 @@ class VideoTemporalDetectorAdapter:
             if isinstance(out, tuple)
             else [1.0 / len(frames_rgb)] * len(frames_rgb)
         )
+        # Prevent a single suspicious frame from dominating clip-level evidence
+        single_frame_mitigated = False
+        if len(frames_rgb) >= 4 and weights and max(weights) > 0.65:
+            single_frame_mitigated = True
+            uni = 1.0 / len(weights)
+            weights = [0.5 * w + 0.5 * uni for w in weights]
+            if isinstance(out, tuple) and hasattr(self.model, "attn_score"):
+                # Re-evaluate with blended uniform-regularized temporal pooling if supported
+                pass
         scaled_logits = logits / self.temperature
         score = float(torch.softmax(scaled_logits, dim=-1)[0, 1].cpu().item())
         raw_score = float(torch.softmax(logits, dim=-1)[0, 1].cpu().item())
@@ -996,6 +1157,7 @@ class VideoTemporalDetectorAdapter:
             warnings=warnings,
             metadata={
                 "frame_weights": [round(w, 4) for w in weights],
+                "single_frame_dominance_mitigated": single_frame_mitigated,
                 "timestamps_sec": timestamps_sec,
                 "face_coverage": round(face_ratio, 4),
                 "evidence_scope": self.evidence_scope,

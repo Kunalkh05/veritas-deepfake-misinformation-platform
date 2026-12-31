@@ -11,6 +11,9 @@ import torch.nn.functional as F
 
 from veritas.contracts import DetectorOutput
 
+# Identify previously trained CIFAKE checkpoints by their training manifest, not filenames.
+_CIFAKE_MANIFEST = "d10be6d18b009e0d2571a6b1b5bd394e30ab2460609c8c997c5c0f3fb889b148"
+
 
 def compute_log_fft_branch(rgb: np.ndarray) -> np.ndarray:
     """Compute centered log-magnitude 2D FFT spectrum normalized per image (S22/S27)."""
@@ -230,9 +233,214 @@ class CompactDepthwiseImageCNN(nn.Module):
         return self.head(x)
 
 
+class _ImageSEBlock(nn.Module):
+    """Lightweight Squeeze-and-Excitation channel attention."""
+
+    def __init__(self, channels: int, reduction: int = 4) -> None:
+        super().__init__()
+        mid = max(4, channels // reduction)
+        self.fc = nn.Sequential(
+            nn.AdaptiveAvgPool2d(1),
+            nn.Flatten(),
+            nn.Linear(channels, mid),
+            nn.SiLU(inplace=True),
+            nn.Linear(mid, channels),
+            nn.Sigmoid(),
+        )
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        return x * self.fc(x).unsqueeze(-1).unsqueeze(-1)
+
+
+class _SRMNoiseResidualBank(nn.Module):
+    """Fixed 12-filter Steganalysis Rich Model (SRM) noise residual bank (4 kernels x 3 RGB)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        # 4 classic 5x5-padded SRM forensic high-pass kernels (1st/2nd/3rd-order & square-3x3)
+        k1 = np.array([
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, -1, 1, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+        ], dtype=np.float32)
+        k2 = np.array([
+            [0, 0, 0, 0, 0],
+            [0, 0, 1, 0, 0],
+            [0, 1, -4, 1, 0],
+            [0, 0, 1, 0, 0],
+            [0, 0, 0, 0, 0],
+        ], dtype=np.float32) / 4.0
+        k3 = np.array([
+            [0, 0, 0, 0, 0],
+            [0, -1, 2, -1, 0],
+            [0, 2, -4, 2, 0],
+            [0, -1, 2, -1, 0],
+            [0, 0, 0, 0, 0],
+        ], dtype=np.float32) / 4.0
+        k4 = np.array([
+            [-1, 2, -2, 2, -1],
+            [2, -6, 8, -6, 2],
+            [-2, 8, -12, 8, -2],
+            [2, -6, 8, -6, 2],
+            [-1, 2, -2, 2, -1],
+        ], dtype=np.float32) / 12.0
+        base = np.stack([k1, k2, k3, k4], axis=0)  # (4, 5, 5)
+        # Repeat for each of the 3 RGB channels with groups=3 -> (12, 1, 5, 5)
+        weight = np.concatenate([base, base, base], axis=0)[:, None, :, :]
+        self.register_buffer("weight", torch.from_numpy(weight))
+
+    def forward(self, rgb: torch.Tensor) -> torch.Tensor:
+        out = F.conv2d(rgb, self.weight, padding=2, groups=3)
+        return torch.clamp(out * 2.0, -3.0, 3.0)
+
+
+class _DSResBlockSE(nn.Module):
+    """Depthwise-separable residual block with SE attention and BN-fusion compatibility."""
+
+    def __init__(self, in_ch: int, out_ch: int, stride: int = 1, use_se: bool = True) -> None:
+        super().__init__()
+        self.dw = nn.Conv2d(in_ch, in_ch, kernel_size=3, stride=stride, padding=1, groups=in_ch, bias=False)
+        self.dw_bn = nn.BatchNorm2d(in_ch)
+        self.pw = nn.Conv2d(in_ch, out_ch, kernel_size=1, bias=False)
+        self.pw_bn = nn.BatchNorm2d(out_ch)
+        self.act = nn.SiLU(inplace=True)
+        self.se = _ImageSEBlock(out_ch) if use_se else nn.Identity()
+        if stride != 1 or in_ch != out_ch:
+            self.skip: nn.Module = nn.Sequential(
+                nn.Conv2d(in_ch, out_ch, kernel_size=1, stride=stride, bias=False),
+                nn.BatchNorm2d(out_ch),
+            )
+        else:
+            self.skip = nn.Identity()
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        out = self.act(self.dw_bn(self.dw(x)))
+        out = self.se(self.pw_bn(self.pw(out)))
+        return self.act(out + self.skip(x))
+
+
+class MultiScaleForensicCNN(nn.Module):
+    """Multi-scale SRM noise residual + RGB + FFT forensic CNN with patch + global pooling."""
+
+    def __init__(
+        self,
+        *,
+        use_fft: bool = True,
+        use_highpass: bool = True,
+        use_srm: bool = True,
+        use_se: bool = True,
+        use_patch_pool: bool = True,
+        base_channels: int = 32,
+        dropout: float = 0.25,
+    ) -> None:
+        super().__init__()
+        self.use_fft = use_fft
+        self.use_highpass = use_highpass
+        self.use_srm = use_srm
+        self.use_se = use_se
+        self.use_patch_pool = use_patch_pool
+        self.base_channels = base_channels
+        c = base_channels
+        aux_c = max(12, c // 2)
+
+        self.rgb_stem = nn.Sequential(
+            nn.Conv2d(3, c, kernel_size=3, padding=1, bias=False),
+            nn.BatchNorm2d(c),
+            nn.SiLU(inplace=True),
+        )
+        stem_out = c
+        if use_srm:
+            self.srm_bank = _SRMNoiseResidualBank()
+            self.srm_stem = nn.Sequential(
+                nn.Conv2d(12, aux_c, kernel_size=3, padding=1, bias=False),
+                nn.BatchNorm2d(aux_c),
+                nn.SiLU(inplace=True),
+            )
+            stem_out += aux_c
+        if use_fft:
+            self.fft_stem = nn.Sequential(
+                nn.Conv2d(1, aux_c, kernel_size=3, padding=1, bias=False),
+                nn.BatchNorm2d(aux_c),
+                nn.SiLU(inplace=True),
+            )
+            stem_out += aux_c
+        if use_highpass:
+            self.hp_stem = nn.Sequential(
+                nn.Conv2d(3, aux_c, kernel_size=3, padding=1, bias=False),
+                nn.BatchNorm2d(aux_c),
+                nn.SiLU(inplace=True),
+            )
+            stem_out += aux_c
+
+        self.fuse = nn.Sequential(
+            nn.Conv2d(stem_out, c, kernel_size=1, bias=False),
+            nn.BatchNorm2d(c),
+            nn.SiLU(inplace=True),
+        )
+        self.stages = nn.Sequential(
+            _DSResBlockSE(c, c, stride=1, use_se=use_se),
+            _DSResBlockSE(c, c * 2, stride=2, use_se=use_se),
+            _DSResBlockSE(c * 2, c * 2, stride=1, use_se=use_se),
+            _DSResBlockSE(c * 2, c * 3, stride=2, use_se=use_se),
+            _DSResBlockSE(c * 3, c * 3, stride=1, use_se=use_se),
+            _DSResBlockSE(c * 3, c * 4, stride=2, use_se=use_se),
+            _DSResBlockSE(c * 4, c * 4, stride=1, use_se=use_se),
+        )
+        # Global mean + std (2*c*4) + optional 2x2 patch max (4*c*4)
+        feat_dim = c * 4 * (6 if use_patch_pool else 2)
+        self.head = nn.Sequential(
+            nn.LayerNorm(feat_dim),
+            nn.Dropout(dropout),
+            nn.Linear(feat_dim, c * 2),
+            nn.SiLU(inplace=True),
+            nn.Dropout(dropout * 0.5),
+            nn.Linear(c * 2, 2),
+        )
+
+    def forward(
+        self,
+        rgb: torch.Tensor,
+        fft: torch.Tensor | None = None,
+        hp: torch.Tensor | None = None,
+    ) -> torch.Tensor:
+        feats = [self.rgb_stem(rgb)]
+        if self.use_srm:
+            feats.append(self.srm_stem(self.srm_bank(rgb)))
+        if self.use_fft:
+            if fft is None:
+                fft = torch.zeros(rgb.size(0), 1, rgb.size(2), rgb.size(3), device=rgb.device, dtype=rgb.dtype)
+            feats.append(self.fft_stem(fft))
+        if self.use_highpass:
+            if hp is None:
+                hp = torch.zeros_like(rgb)
+            feats.append(self.hp_stem(hp))
+        x = self.stages(self.fuse(torch.cat(feats, dim=1)))
+        flat = x.flatten(2)
+        g_mean = flat.mean(dim=-1)
+        g_std = flat.var(dim=-1, unbiased=False).add(1e-6).sqrt()
+        if self.use_patch_pool:
+            p_max = F.adaptive_max_pool2d(x, (2, 2)).flatten(1)
+            pooled = torch.cat([g_mean, g_std, p_max], dim=1)
+        else:
+            pooled = torch.cat([g_mean, g_std], dim=1)
+        return self.head(pooled)
+
+
 def build_image_model(config: dict[str, Any]) -> nn.Module:
     """Instantiate an original image forensic architecture from a plain config dict."""
     arch = str(config.get("arch", "multibranch"))
+    if arch == "multiscale_srm":
+        return MultiScaleForensicCNN(
+            use_fft=bool(config.get("use_fft", True)),
+            use_highpass=bool(config.get("use_highpass", True)),
+            use_srm=bool(config.get("use_srm", True)),
+            use_se=bool(config.get("use_se", True)),
+            use_patch_pool=bool(config.get("use_patch_pool", True)),
+            base_channels=int(config.get("base_channels", 32)),
+            dropout=float(config.get("dropout", 0.25)),
+        )
     if arch == "depthwise":
         return CompactDepthwiseImageCNN(
             use_fft=bool(config.get("use_fft", False)),
@@ -283,6 +491,7 @@ class ImageCNNDetectorAdapter:
         self.threshold = float(threshold)
         self.temperature = max(1e-3, float(temperature))
         self.input_size = int(input_size)
+        self.training_manifest: str | None = None
         self.calibration_status = calibration_status
         self.is_fixture_model = is_fixture_model
         self.device = device
@@ -306,7 +515,11 @@ class ImageCNNDetectorAdapter:
             "manipulation_indicated" if cal_score >= self.threshold else "no_signal_detected"
         )
         warnings = ["fixture_trained_weights_not_for_real_forensics"] if self.is_fixture_model else []
-        cal_prob = float(probs[1]) if self.calibration_status == "calibrated" else None
+        # Never present thumbnail calibration as a validated probability for larger photos.
+        outside_scope = self.training_manifest == _CIFAKE_MANIFEST and image_rgb.shape[:2] != (32, 32)
+        if outside_scope:
+            warnings.append("cifake_32x32_only_unreliable_on_other_resolutions")
+        cal_prob = float(probs[1]) if self.calibration_status == "calibrated" and not outside_scope else None
         use_fft = bool(getattr(self.model, "use_fft", False))
         use_hp = bool(getattr(self.model, "use_highpass", False))
         return DetectorOutput(
@@ -314,7 +527,7 @@ class ImageCNNDetectorAdapter:
             status="completed",
             raw_score=round(raw_score, 5),
             calibrated_probability=round(cal_prob, 5) if cal_prob is not None else None,
-            calibration_status=self.calibration_status,
+            calibration_status="uncalibrated" if outside_scope else self.calibration_status,
             provider=self.name,
             model_revision=self.revision,
             detail=(
@@ -332,19 +545,42 @@ class ImageCNNDetectorAdapter:
         )
 
 
+def _fuse_eval_convolutions(model: nn.Module) -> None:
+    """Fold fixed batch statistics into the loaded FP32 convolutions for inference only."""
+    from torch.nn.utils.fusion import fuse_conv_bn_eval
+
+    if model.training:
+        raise ValueError("Fusion requires an eval-mode inference copy")
+    for module in list(model.modules()):
+        if isinstance(module, (_DSResBlock, _DSResBlockSE)):
+            module.dw = fuse_conv_bn_eval(module.dw, module.dw_bn)
+            module.dw_bn = nn.Identity()
+            module.pw = fuse_conv_bn_eval(module.pw, module.pw_bn)
+            module.pw_bn = nn.Identity()
+        elif isinstance(module, nn.Sequential):
+            for i in range(len(module) - 1):
+                conv, bn = module[i], module[i + 1]
+                if isinstance(conv, nn.Conv2d) and isinstance(bn, nn.BatchNorm2d):
+                    module[i] = fuse_conv_bn_eval(conv, bn)
+                    module[i + 1] = nn.Identity()
+
+
 def load_image_detector(
     path: Path,
     *,
     name: str = "veritas_image_cnn",
     revision: str = "0.2.0",
     device: str = "cpu",
+    fuse_eval: bool = False,
 ) -> ImageCNNDetectorAdapter:
     """Safely reload a weights_only checkpoint into an ImageCNNDetectorAdapter."""
     ckpt = torch.load(path, map_location=device, weights_only=True)
     cfg = dict(ckpt.get("config", {}))
     model = build_image_model(cfg)
     model.load_state_dict(ckpt["state_dict"])
-    return ImageCNNDetectorAdapter(
+    if fuse_eval:
+        _fuse_eval_convolutions(model.eval())
+    detector = ImageCNNDetectorAdapter(
         model,
         name=name,
         revision=revision,
@@ -355,6 +591,8 @@ def load_image_detector(
         is_fixture_model=bool(ckpt.get("is_fixture_model", False)),
         device=device,
     )
+    detector.training_manifest = ckpt.get("manifest_sha256")
+    return detector
 
 
 class HFImageDetectorAdapter:

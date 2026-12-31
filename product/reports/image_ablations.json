@@ -1,0 +1,56 @@
+[
+  {
+    "name": "1_rgb_only",
+    "params": 162970,
+    "dev_acc": 0.83512,
+    "dev_auc": 0.9073,
+    "wukong_ext_acc": 0.7776,
+    "wukong_ext_bal_acc": 0.7376,
+    "wukong_ext_auc": 0.8515
+  },
+  {
+    "name": "2_rgb_fft",
+    "params": 163658,
+    "dev_acc": 0.77184,
+    "dev_auc": 0.8522,
+    "wukong_ext_acc": 0.7089,
+    "wukong_ext_bal_acc": 0.7071,
+    "wukong_ext_auc": 0.8015
+  },
+  {
+    "name": "3_rgb_hp",
+    "params": 163946,
+    "dev_acc": 0.86364,
+    "dev_auc": 0.9332,
+    "wukong_ext_acc": 0.745,
+    "wukong_ext_bal_acc": 0.7308,
+    "wukong_ext_auc": 0.8129
+  },
+  {
+    "name": "4_rgb_srm",
+    "params": 165242,
+    "dev_acc": 0.82442,
+    "dev_auc": 0.8914,
+    "wukong_ext_acc": 0.7143,
+    "wukong_ext_bal_acc": 0.6792,
+    "wukong_ext_auc": 0.766
+  },
+  {
+    "name": "5_all_no_se_no_patch",
+    "params": 102146,
+    "dev_acc": 0.87166,
+    "dev_auc": 0.9434,
+    "wukong_ext_acc": 0.6763,
+    "wukong_ext_bal_acc": 0.6874,
+    "wukong_ext_auc": 0.7658
+  },
+  {
+    "name": "6_full_multiscale_srm",
+    "params": 166906,
+    "dev_acc": 0.8262,
+    "dev_auc": 0.9067,
+    "wukong_ext_acc": 0.7016,
+    "wukong_ext_bal_acc": 0.6792,
+    "wukong_ext_auc": 0.747
+  }
+]

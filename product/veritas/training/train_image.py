@@ -39,6 +39,7 @@ from veritas.models.image_forensics import (
     compute_log_fft_branch,
     load_image_detector,
 )
+from veritas.training.image_balance import source_weights
 from veritas.training.metrics import (
     classification_summary,
     expected_calibration_error,
@@ -255,6 +256,7 @@ class RealImageDataset(Dataset):
         use_fft: bool = True,
         use_highpass: bool = True,
         augment: bool = False,
+        scale_jitter_prob: float = 0.0,
         jpeg_match_quality: int | None = None,
         perturbation: str = "clean",
         unlabeled: bool = False,
@@ -266,6 +268,7 @@ class RealImageDataset(Dataset):
         self.use_fft = bool(use_fft)
         self.use_highpass = bool(use_highpass)
         self.augment = bool(augment)
+        self.scale_jitter_prob = float(scale_jitter_prob)
         self.jpeg_match_quality = jpeg_match_quality
         self.perturbation = perturbation
         self.unlabeled = bool(unlabeled)
@@ -295,6 +298,10 @@ class RealImageDataset(Dataset):
             # Matched mild blur
             if random.random() < 0.1:
                 img = img.filter(ImageFilter.GaussianBlur(radius=random.uniform(0.2, 0.5)))
+            # Resolution-agnostic scale jitter to prevent 32x32 vs 256x256 shortcuts
+            if self.scale_jitter_prob > 0.0 and random.random() < self.scale_jitter_prob:
+                s = random.randint(28, max(32, self.input_size))
+                img = img.resize((s, s), Image.Resampling.BILINEAR)
         if self.jpeg_match_quality is not None:
             img = apply_jpeg_roundtrip(img, self.jpeg_match_quality)
         if self.perturbation != "clean":
@@ -476,7 +483,9 @@ def train_one(
 
         train_ds = RealImageDataset(
             train_rows, data_root, input_size=input_size, use_fft=use_fft,
-            use_highpass=use_highpass, augment=augment, jpeg_match_quality=jpeg_match_quality,
+            use_highpass=use_highpass, augment=augment,
+            scale_jitter_prob=float(config.get("scale_jitter_prob", 0.0)),
+            jpeg_match_quality=jpeg_match_quality,
         )
         dev_ds = RealImageDataset(
             dev_rows, data_root, input_size=input_size, use_fft=use_fft,
@@ -487,6 +496,8 @@ def train_one(
             use_highpass=use_highpass, augment=False, jpeg_match_quality=jpeg_match_quality,
         )
 
+        # Keep every sample in each epoch. Only training contributes to source weights.
+        weights = source_weights(train_rows) if config.get("balance_sources", False) else None
         gen = torch.Generator()
         gen.manual_seed(seed)
         train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=0, generator=gen)
@@ -498,7 +509,9 @@ def train_one(
         size_info = model_size_stats(model)
         opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=weight_decay)
         scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
-        loss_fn = nn.CrossEntropyLoss(label_smoothing=label_smoothing)
+        loss_fn = nn.CrossEntropyLoss(
+            label_smoothing=label_smoothing, reduction="none" if weights is not None else "mean",
+        )
 
         out_dir.mkdir(parents=True, exist_ok=True)
         last_ckpt_path = out_dir / "last.pt"
@@ -512,6 +525,8 @@ def train_one(
 
         if resume and last_ckpt_path.exists():
             ckpt = torch.load(last_ckpt_path, map_location=device, weights_only=True)
+            if bool(ckpt.get("config", {}).get("balance_sources", False)) != (weights is not None):
+                raise ValueError("Cannot change source balancing while resuming a training run")
             model.load_state_dict(ckpt["state_dict"])
             opt.load_state_dict(ckpt["optimizer_state"])
             scheduler.load_state_dict(ckpt["scheduler_state"])
@@ -536,6 +551,9 @@ def train_one(
                 opt.zero_grad()
                 logits = model(rgb, fft, hp)
                 loss = loss_fn(logits, y)
+                if weights is not None:
+                    factors = loss.new_tensor([weights[key] for key in batch["id"]])
+                    loss = (loss * factors).mean()
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), 2.0)
                 opt.step()

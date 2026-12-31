@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import math
 import re
+import threading
 from collections import Counter
 from datetime import datetime, timezone
 from typing import Any
@@ -62,6 +63,40 @@ def _bm25_scores(query_tokens: list[str], doc_tokens: list[list[str]], k1: float
     return scores
 
 
+class _PassageIndex:
+    """Precompute exact BM25 contributions once for a snapshot of persisted evidence."""
+
+    def __init__(self, rows: list[dict[str, Any]]) -> None:
+        self.rows = rows
+        self.postings: dict[str, list[tuple[int, float]]] = {}
+        lengths = []
+        for i, p in enumerate(rows):
+            tokens = _tokens(f"{p.get('title', '')} {p['text']}")
+            lengths.append(len(tokens))
+            for term, freq in Counter(tokens).items():
+                self.postings.setdefault(term, []).append((i, float(freq)))
+        n = len(rows)
+        avg = max(1.0, sum(lengths) / max(n, 1))
+        norms = [1.5 * (0.25 + 0.75 * length / avg) for length in lengths]
+        for term, entries in self.postings.items():
+            df = len(entries)
+            idf = math.log(1.0 + (n - df + 0.5) / (df + 0.5))
+            self.postings[term] = [(i, idf * (freq * 2.5) / (freq + norms[i])) for i, freq in entries]
+
+    def rank(self, query: list[str], expansion: list[str]) -> tuple[list[int], dict[int, float]]:
+        base: dict[int, float] = {}
+        for term in query:
+            for i, contribution in self.postings.get(term, ()):
+                base[i] = base.get(i, 0.0) + contribution
+        # Expansion alone never qualifies a passage. Preserve the original row order for ties.
+        contra = {i: score for i, score in base.items() if score >= 0.35}
+        for term in expansion:
+            for i, contribution in self.postings.get(term, ()):
+                if i in contra:
+                    contra[i] += contribution
+        return sorted(contra, key=lambda i: (-max(base[i], 0.85 * contra[i]), i)), base
+
+
 class BM25EvidenceProvider:
     """Sparse BM25 retriever enforcing strict time cutoff, duplicate collapsing, and safety tagging."""
 
@@ -69,6 +104,16 @@ class BM25EvidenceProvider:
 
     def __init__(self, store: VeritasStore) -> None:
         self.store = store
+        self._lock = threading.Lock()
+        self._cached: tuple[int, bool, _PassageIndex] | None = None
+
+    def _snapshot(self, include_fixtures: bool) -> _PassageIndex:
+        with self._lock:
+            rev = self.store.evidence_revision()
+            if self._cached is None or self._cached[:2] != (rev, include_fixtures):
+                rows = self.store.fetch_all_passages(include_fixtures=include_fixtures)
+                self._cached = (rev, include_fixtures, _PassageIndex(rows))
+            return self._cached[2]
 
     def retrieve(
         self,
@@ -80,8 +125,11 @@ class BM25EvidenceProvider:
         include_fixtures: bool = False,
         extra_passages: list[dict[str, Any]] | None = None,
     ) -> tuple[list[EvidenceItem], list[EvidenceItem]]:
-        raw_passages = self.store.fetch_all_passages(include_fixtures=include_fixtures)
+        if limit <= 0:
+            return [], []
+        # User-supplied evidence changes corpus statistics and must never persist across requests.
         if extra_passages:
+            raw_passages = self.store.fetch_all_passages(include_fixtures=include_fixtures)
             for idx, ep in enumerate(extra_passages):
                 txt = str(ep.get("text", "")).strip()
                 if not txt:
@@ -104,22 +152,14 @@ class BM25EvidenceProvider:
                     }
                 )
 
-        if not raw_passages:
-            return [], []
+            index = _PassageIndex(raw_passages)
+        else:
+            index = self._snapshot(include_fixtures)
+            raw_passages = index.rows
 
         cutoff = _parse_iso(as_of)
-        doc_tokens = [_tokens(f"{p.get('title', '')} {p['text']}") for p in raw_passages]
-        base_q = _tokens(query)
-        # Supporting + contradictory query expansion (N15)
-        contra_q = base_q + ["not", "no", "false", "denied", "debunked", "wrong", "old", "earlier", "नहीं", "नाही"]
-        s_base = _bm25_scores(base_q, doc_tokens)
-        s_contra = _bm25_scores(contra_q, doc_tokens)
-
-        ranked_idx = sorted(
-            range(len(raw_passages)),
-            key=lambda i: max(s_base[i], 0.85 * s_contra[i]),
-            reverse=True,
-        )
+        expansion = ["not", "no", "false", "denied", "debunked", "wrong", "old", "earlier", "नहीं", "नाही"]
+        ranked_idx, s_base = index.rank(_tokens(query), expansion)
 
         accepted: list[EvidenceItem] = []
         excluded: list[EvidenceItem] = []

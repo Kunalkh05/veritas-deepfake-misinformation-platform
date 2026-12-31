@@ -100,8 +100,8 @@ class Engine:
                 license="MIT",
                 weight_filename="image_cnn.pt",
                 weight_format="torch_state_dict",
-                input_shape="(B,3,128,128)+(B,1,128,128)+(B,3,128,128)",
-                preprocessing={"resize": [128, 128], "rgb_norm": "[-1,1]", "fft": "log1p_zscore", "hp": "laplacian_3x3"},
+                input_shape="(B,3,S,S)+(B,1,S,S)+(B,3,S,S)",
+                preprocessing={"resize": "checkpoint input_size (legacy 128)", "rgb_norm": "[-1,1]", "fft": "log1p_zscore", "hp": "laplacian_3x3"},
                 label_mapping={"0": "no_signal_detected", "1": "manipulation_indicated"},
                 training_provenance="requires_real_dataset_training",
                 calibration_status="uncalibrated",
@@ -187,57 +187,52 @@ class Engine:
 
     @staticmethod
     def _load_image_cnn(manifest: AssetManifest, path: Path | None) -> ImageDetector:
-        import torch
-        from veritas.models.image_forensics import ImageCNNDetectorAdapter, MultiBranchImageCNN
+        from veritas.models.image_forensics import load_image_detector
 
         assert path is not None
-        ckpt = torch.load(path, map_location="cpu", weights_only=True)
-        cfg = ckpt.get("config", {})
-        model = MultiBranchImageCNN(use_fft=cfg.get("use_fft", True), use_highpass=cfg.get("use_highpass", True))
-        model.load_state_dict(ckpt["state_dict"])
-        return ImageCNNDetectorAdapter(
-            model,
-            name=manifest.asset_id,
-            revision=manifest.revision,
-            threshold=float(ckpt.get("threshold", 0.5)),
-            calibration_status=str(ckpt.get("calibration_status", "uncalibrated")),
-            is_fixture_model=bool(ckpt.get("is_fixture_model", False)),
-        )
+        return load_image_detector(path, name=manifest.asset_id, revision=manifest.revision, fuse_eval=True)
 
     @staticmethod
     def _load_video_head(manifest: AssetManifest, path: Path | None) -> VideoDetector:
         import torch
-        from veritas.models.video_forensics import TemporalAttentionHead, TemporalPoolingHead, VideoTemporalDetectorAdapter
+        from veritas.models.video_forensics import VideoTemporalDetectorAdapter, build_temporal_head
 
         assert path is not None
         ckpt = torch.load(path, map_location="cpu", weights_only=True)
-        arch = ckpt.get("config", {}).get("arch", "attention")
-        model = TemporalPoolingHead() if arch == "pooling" else TemporalAttentionHead()
-        model.load_state_dict(ckpt["state_dict"])
+        cfg = ckpt.get("config", {})
+        embed_dim = int(cfg.get("embed_dim", 64))
+        if embed_dim not in (64, 80):
+            raise ValueError(f"Unsupported video embed_dim={embed_dim}; expected 64 or 80")
+        model = build_temporal_head(
+            cfg.get("arch", "attention"),
+            embed_dim=embed_dim,
+            hidden_dim=int(cfg.get("hidden_dim", 32)),
+            dropout=float(cfg.get("dropout", 0.0)),
+        )
+        # Training exports model_state_dict. Older fixtures use state_dict.
+        model.load_state_dict(ckpt["model_state_dict"] if "model_state_dict" in ckpt else ckpt["state_dict"])
         return VideoTemporalDetectorAdapter(
             model,
             name=manifest.asset_id,
             revision=manifest.revision,
             threshold=float(ckpt.get("threshold", 0.5)),
+            temperature=float(ckpt.get("temperature", 1.0)),
+            calibration_status=str(ckpt.get("calibration_status", "uncalibrated")),
+            missing_face_policy=str(cfg.get("missing_face_policy", "full_frame_fallback")),
+            evidence_scope=str(cfg.get("evidence_scope", "unspecified")),
+            embed_dim=embed_dim,
             is_fixture_model=bool(ckpt.get("is_fixture_model", False)),
         )
 
     @staticmethod
     def _load_audio_cnn(manifest: AssetManifest, path: Path | None) -> AudioDetector:
-        import torch
-        from veritas.models.audio_forensics import AudioCNNDetectorAdapter, SpectrogramCNN
+        from veritas.models.audio_forensics import load_audio_checkpoint
 
         assert path is not None
-        ckpt = torch.load(path, map_location="cpu", weights_only=True)
-        model = SpectrogramCNN()
-        model.load_state_dict(ckpt["state_dict"])
-        return AudioCNNDetectorAdapter(
-            model,
-            name=manifest.asset_id,
-            revision=manifest.revision,
-            threshold=float(ckpt.get("threshold", 0.5)),
-            is_fixture_model=bool(ckpt.get("is_fixture_model", False)),
-        )
+        detector = load_audio_checkpoint(path)
+        detector.name = manifest.asset_id
+        detector.revision = manifest.revision
+        return detector
 
     @staticmethod
     def _load_text_verifier(manifest: AssetManifest, path: Path | None) -> Verifier:

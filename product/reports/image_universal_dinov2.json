@@ -1,0 +1,113 @@
+{
+  "model_name": "facebook/dinov2-small",
+  "threshold_dev": 0.56,
+  "dev": {
+    "n": 2115,
+    "accuracy": 0.8667,
+    "balanced_accuracy": 0.8668,
+    "macro_f1": 0.8667,
+    "roc_auc": 0.939,
+    "by_generator": {
+      "adm": {
+        "n": 48,
+        "acc": 0.5417
+      },
+      "imagenet_adm": {
+        "n": 34,
+        "acc": 0.6176
+      },
+      "imagenet_stable_diffusion_v_1_5": {
+        "n": 33,
+        "acc": 0.5152
+      },
+      "none_camera": {
+        "n": 1000,
+        "acc": 0.876
+      },
+      "stable_diffusion_v1_4": {
+        "n": 1000,
+        "acc": 0.893
+      }
+    }
+  },
+  "cifake_test": {
+    "n": 2000,
+    "accuracy": 0.8765,
+    "balanced_accuracy": 0.8765,
+    "macro_f1": 0.8764,
+    "roc_auc": 0.9464,
+    "by_generator": {
+      "none_camera": {
+        "n": 1000,
+        "acc": 0.856
+      },
+      "stable_diffusion_v1_4": {
+        "n": 1000,
+        "acc": 0.897
+      }
+    }
+  },
+  "genimage_indomain_test": {
+    "n": 117,
+    "accuracy": 0.6667,
+    "balanced_accuracy": 0.635,
+    "macro_f1": 0.6359,
+    "roc_auc": 0.6941,
+    "by_generator": {
+      "adm": {
+        "n": 48,
+        "acc": 0.4583
+      },
+      "imagenet_adm": {
+        "n": 35,
+        "acc": 0.7429
+      },
+      "imagenet_stable_diffusion_v_1_5": {
+        "n": 34,
+        "acc": 0.8824
+      }
+    }
+  },
+  "wukong_unseen_external": {
+    "n": 553,
+    "accuracy": 0.613,
+    "balanced_accuracy": 0.628,
+    "macro_f1": 0.61,
+    "roc_auc": 0.6743,
+    "by_generator": {
+      "imagenet_wukong": {
+        "n": 210,
+        "acc": 0.6905
+      },
+      "wukong": {
+        "n": 343,
+        "acc": 0.5656
+      }
+    }
+  },
+  "historical_genimage_external": {
+    "n": 211,
+    "accuracy": 0.6303,
+    "balanced_accuracy": 0.6259,
+    "macro_f1": 0.6251,
+    "roc_auc": 0.6578,
+    "by_generator": {
+      "adm": {
+        "n": 60,
+        "acc": 0.6
+      },
+      "imagenet_adm": {
+        "n": 60,
+        "acc": 0.65
+      },
+      "imagenet_sd15": {
+        "n": 60,
+        "acc": 0.6667
+      },
+      "sd15": {
+        "n": 31,
+        "acc": 0.5806
+      }
+    }
+  }
+}

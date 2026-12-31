@@ -1,0 +1,133 @@
+{
+  "checkpoint": "product/.cache/image_runs/multiscale_srm_64_v2_s17/model.pt",
+  "size_bytes": 736606,
+  "peak_rss_mb": 341.08,
+  "cifake_test": {
+    "n": 2000,
+    "accuracy": 0.931,
+    "balanced_accuracy": 0.931,
+    "precision": 0.9443,
+    "recall": 0.916,
+    "macro_f1": 0.931,
+    "roc_auc": 0.9758,
+    "fpr": 0.054,
+    "fnr": 0.084,
+    "confusion": {
+      "tn": 946,
+      "fp": 54,
+      "fn": 84,
+      "tp": 916
+    },
+    "ms_per_image": 2.145,
+    "by_generator": {
+      "none_camera": {
+        "n": 1000,
+        "acc": 0.946
+      },
+      "stable_diffusion_v1_4": {
+        "n": 1000,
+        "acc": 0.916
+      }
+    }
+  },
+  "genimage_indomain_test": {
+    "n": 157,
+    "accuracy": 0.7898,
+    "balanced_accuracy": 0.7828,
+    "precision": 0.7957,
+    "recall": 0.8409,
+    "macro_f1": 0.7848,
+    "roc_auc": 0.8915,
+    "fpr": 0.2754,
+    "fnr": 0.1591,
+    "confusion": {
+      "tn": 50,
+      "fp": 19,
+      "fn": 14,
+      "tp": 74
+    },
+    "ms_per_image": 3.049,
+    "by_generator": {
+      "adm": {
+        "n": 48,
+        "acc": 0.9375
+      },
+      "imagenet_adm": {
+        "n": 35,
+        "acc": 0.7143
+      },
+      "imagenet_stable_diffusion_v_1_5": {
+        "n": 34,
+        "acc": 0.7353
+      },
+      "stable_diffusion_v_1_5": {
+        "n": 40,
+        "acc": 0.725
+      }
+    }
+  },
+  "wukong_unseen_external": {
+    "n": 553,
+    "accuracy": 0.774,
+    "balanced_accuracy": 0.779,
+    "precision": 0.8609,
+    "recall": 0.758,
+    "macro_f1": 0.7675,
+    "roc_auc": 0.8569,
+    "fpr": 0.2,
+    "fnr": 0.242,
+    "confusion": {
+      "tn": 168,
+      "fp": 42,
+      "fn": 83,
+      "tp": 260
+    },
+    "ms_per_image": 2.689,
+    "by_generator": {
+      "imagenet_wukong": {
+        "n": 210,
+        "acc": 0.8
+      },
+      "wukong": {
+        "n": 343,
+        "acc": 0.758
+      }
+    }
+  },
+  "historical_genimage_external": {
+    "n": 211,
+    "accuracy": 0.8152,
+    "balanced_accuracy": 0.8216,
+    "precision": 0.7453,
+    "recall": 0.8681,
+    "macro_f1": 0.8143,
+    "roc_auc": 0.9108,
+    "fpr": 0.225,
+    "fnr": 0.1319,
+    "confusion": {
+      "tn": 93,
+      "fp": 27,
+      "fn": 12,
+      "tp": 79
+    },
+    "ms_per_image": 2.946,
+    "by_generator": {
+      "adm": {
+        "n": 60,
+        "acc": 0.8833
+      },
+      "imagenet_adm": {
+        "n": 60,
+        "acc": 0.85
+      },
+      "imagenet_sd15": {
+        "n": 60,
+        "acc": 0.7
+      },
+      "sd15": {
+        "n": 31,
+        "acc": 0.8387
+      }
+    }
+  }
+}

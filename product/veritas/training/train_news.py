@@ -299,10 +299,10 @@ def prepare_averitec_dataset(
                         "title": q_text[:180],
                         "text": passage_text,
                         "publisher": fam_hash,
-                        "published_at": as_of,
+                        "published_at": None,  # Do not copy claim publication date onto evidence passages
                         "language": "en",
                         "source_family": fam_hash,
-                        "origin": "human_curated",
+                        "origin": "averitec_qa_annotation",
                         "is_fixture": False,
                     }
                 )

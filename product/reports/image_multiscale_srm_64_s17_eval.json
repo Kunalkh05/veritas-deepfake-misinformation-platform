@@ -1,0 +1,129 @@
+{
+  "checkpoint": "product/.cache/image_runs/multiscale_srm_64_s17/model.pt",
+  "size_bytes": 736606,
+  "peak_rss_mb": 325.52,
+  "cifake_test": {
+    "n": 2000,
+    "accuracy": 0.9285,
+    "balanced_accuracy": 0.9285,
+    "precision": 0.9205,
+    "recall": 0.938,
+    "macro_f1": 0.9285,
+    "roc_auc": 0.9803,
+    "fpr": 0.081,
+    "fnr": 0.062,
+    "confusion": {
+      "tn": 919,
+      "fp": 81,
+      "fn": 62,
+      "tp": 938
+    },
+    "ms_per_image": 3.709,
+    "by_generator": {
+      "none_camera": {
+        "n": 1000,
+        "acc": 0.919
+      },
+      "stable_diffusion_v1_4": {
+        "n": 1000,
+        "acc": 0.938
+      }
+    }
+  },
+  "genimage_indomain_test": {
+    "n": 117,
+    "accuracy": 0.9402,
+    "balanced_accuracy": 0.9429,
+    "precision": 0.902,
+    "recall": 0.9583,
+    "macro_f1": 0.9387,
+    "roc_auc": 0.9909,
+    "fpr": 0.0725,
+    "fnr": 0.0417,
+    "confusion": {
+      "tn": 64,
+      "fp": 5,
+      "fn": 2,
+      "tp": 46
+    },
+    "ms_per_image": 5.51,
+    "by_generator": {
+      "adm": {
+        "n": 48,
+        "acc": 0.9583
+      },
+      "imagenet_adm": {
+        "n": 35,
+        "acc": 0.9429
+      },
+      "imagenet_stable_diffusion_v_1_5": {
+        "n": 34,
+        "acc": 0.9118
+      }
+    }
+  },
+  "wukong_unseen_external": {
+    "n": 553,
+    "accuracy": 0.4014,
+    "balanced_accuracy": 0.511,
+    "precision": 0.7308,
+    "recall": 0.0554,
+    "macro_f1": 0.3269,
+    "roc_auc": 0.4971,
+    "fpr": 0.0333,
+    "fnr": 0.9446,
+    "confusion": {
+      "tn": 203,
+      "fp": 7,
+      "fn": 324,
+      "tp": 19
+    },
+    "ms_per_image": 3.419,
+    "by_generator": {
+      "imagenet_wukong": {
+        "n": 210,
+        "acc": 0.9667
+      },
+      "wukong": {
+        "n": 343,
+        "acc": 0.0554
+      }
+    }
+  },
+  "historical_genimage_external": {
+    "n": 211,
+    "accuracy": 0.7915,
+    "balanced_accuracy": 0.7649,
+    "precision": 0.9123,
+    "recall": 0.5714,
+    "macro_f1": 0.7711,
+    "roc_auc": 0.8473,
+    "fpr": 0.0417,
+    "fnr": 0.4286,
+    "confusion": {
+      "tn": 115,
+      "fp": 5,
+      "fn": 39,
+      "tp": 52
+    },
+    "ms_per_image": 7.716,
+    "by_generator": {
+      "adm": {
+        "n": 60,
+        "acc": 0.8333
+      },
+      "imagenet_adm": {
+        "n": 60,
+        "acc": 0.9667
+      },
+      "imagenet_sd15": {
+        "n": 60,
+        "acc": 0.95
+      },
+      "sd15": {
+        "n": 31,
+        "acc": 0.0645
+      }
+    }
+  }
+}

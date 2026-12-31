@@ -24,6 +24,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
+from scipy.fft import dct
 from scipy.signal import resample_poly
 
 from veritas.contracts import DetectorOutput
@@ -157,6 +158,32 @@ def _build_mel_filterbank(
     return fb
 
 
+@lru_cache(maxsize=16)
+def _build_linear_filterbank(
+    sample_rate_hz: int,
+    n_fft: int,
+    n_filters: int,
+    f_min: float = 20.0,
+    f_max: float | None = None,
+) -> np.ndarray:
+    """Cached triangular linear-frequency filterbank matrix of shape (n_filters, n_fft // 2 + 1)."""
+    hi = float(sample_rate_hz) / 2.0 if f_max is None else min(float(f_max), float(sample_rate_hz) / 2.0)
+    hz_pts = np.linspace(f_min, hi, n_filters + 2)
+    bins = np.floor((n_fft + 1) * hz_pts / sample_rate_hz).astype(int)
+    n_freqs = n_fft // 2 + 1
+    fb = np.zeros((n_filters, n_freqs), dtype=np.float32)
+    for m in range(1, n_filters + 1):
+        left, center, right = int(bins[m - 1]), int(bins[m]), int(bins[m + 1])
+        center = max(center, left + 1) if right > left + 1 else center
+        if center > left:
+            hi_c = min(center, n_freqs)
+            fb[m - 1, left:hi_c] = (np.arange(left, hi_c) - left) / float(center - left)
+        if right > center:
+            hi_r = min(right, n_freqs)
+            fb[m - 1, center:hi_r] = (right - np.arange(center, hi_r)) / float(right - center)
+    return fb
+
+
 def _power_spectrogram(
     waveform: np.ndarray,
     n_fft: int = 512,
@@ -248,6 +275,25 @@ def compute_linear_log_power_spectrogram(
     return lps[None, ...].astype(np.float32)
 
 
+def compute_lfcc(
+    waveform: np.ndarray,
+    sample_rate_hz: int = STANDARD_SAMPLE_RATE,
+    n_fft: int = 512,
+    hop_length: int = 160,
+    n_lfcc: int = 64,
+    max_frames: int = 128,
+    pre_emphasis: float = 0.97,
+) -> np.ndarray:
+    """Compute Linear Frequency Cepstral Coefficients (LFCC) for high-frequency vocoder artifacts."""
+    spec = _power_spectrogram(waveform, n_fft=n_fft, hop_length=hop_length, pre_emphasis=pre_emphasis)
+    fb = _build_linear_filterbank(int(sample_rate_hz), int(n_fft), int(n_lfcc))
+    log_e = np.log1p(spec @ fb.T).T  # (n_lfcc, T)
+    cep = dct(log_e, type=2, axis=0, norm="ortho").astype(np.float32)
+    cep = _fit_frames(cep, max_frames)
+    cep = _zscore_per_channel(cep)
+    return cep[None, ...].astype(np.float32)
+
+
 def extract_audio_features(
     waveform: np.ndarray,
     sample_rate_hz: int = STANDARD_SAMPLE_RATE,
@@ -265,7 +311,26 @@ def extract_audio_features(
     - ``"log_mel_delta"``: (2, n_mels, max_frames)
     - ``"dual_mel_linear"``: (2, n_mels, max_frames) [log-mel, linear log-power]
     - ``"mel_delta_linear"``: (3, n_mels, max_frames) [log-mel, delta, linear log-power]
+    - ``"lfcc"``: (1, n_mels, max_frames)
+    - ``"lfcc_delta_ddelta"``: (3, n_mels, max_frames) [lfcc, delta, delta-delta]
+    - ``"mel_lfcc_linear"``: (3, n_mels, max_frames) [log-mel, lfcc, linear log-power]
+    - ``"mel_lfcc_delta_linear"``: (4, n_mels, max_frames) [log-mel, lfcc, delta_lfcc, linear log-power]
     """
+    if feature_type in ("lfcc", "lfcc_delta_ddelta"):
+        lfcc = compute_lfcc(
+            waveform,
+            sample_rate_hz=sample_rate_hz,
+            n_fft=n_fft,
+            hop_length=hop_length,
+            n_lfcc=n_mels,
+            max_frames=max_frames,
+        )
+        if feature_type == "lfcc":
+            return lfcc
+        d1 = _zscore_per_channel(compute_delta(lfcc[0]))[None, ...]
+        d2 = _zscore_per_channel(compute_delta(d1[0]))[None, ...]
+        return np.concatenate([lfcc, d1, d2], axis=0).astype(np.float32)
+
     mel = compute_log_mel_spectrogram(
         waveform,
         sample_rate_hz=sample_rate_hz,
@@ -292,6 +357,19 @@ def extract_audio_features(
     if feature_type == "mel_delta_linear":
         delta = _zscore_per_channel(compute_delta(mel[0]))[None, ...]
         return np.concatenate([mel, delta, lps], axis=0).astype(np.float32)
+    if feature_type in ("mel_lfcc_linear", "mel_lfcc_delta_linear"):
+        lfcc = compute_lfcc(
+            waveform,
+            sample_rate_hz=sample_rate_hz,
+            n_fft=n_fft,
+            hop_length=hop_length,
+            n_lfcc=n_mels,
+            max_frames=max_frames,
+        )
+        if feature_type == "mel_lfcc_linear":
+            return np.concatenate([mel, lfcc, lps], axis=0).astype(np.float32)
+        d_lfcc = _zscore_per_channel(compute_delta(lfcc[0]))[None, ...]
+        return np.concatenate([mel, lfcc, d_lfcc, lps], axis=0).astype(np.float32)
     raise ValueError(f"Unsupported feature_type: {feature_type!r}")
 
 
@@ -357,6 +435,31 @@ def apply_gain_and_silence_pad(
     if lead.size or trail.size:
         wav = np.concatenate([lead, wav, trail])
     return wav
+
+
+def apply_waveform_augment(
+    waveform: np.ndarray,
+    *,
+    rng: np.random.Generator | None = None,
+) -> np.ndarray:
+    """Apply label-preserving acoustic gain/noise/shift augmentation for training."""
+    g = rng or np.random.default_rng()
+    wav = to_mono_float32(waveform).copy()
+    if wav.size < 16:
+        return wav
+    # 1. Random gain (-3 to +3 dB)
+    if float(g.random()) < 0.6:
+        gain_db = float(g.uniform(-3.0, 3.0))
+        wav = np.clip(wav * float(10.0 ** (gain_db / 20.0)), -1.0, 1.0).astype(np.float32)
+    # 2. Mild additive Gaussian noise (26-40 dB SNR)
+    if float(g.random()) < 0.4:
+        snr_db = float(g.uniform(26.0, 40.0))
+        wav = add_gaussian_noise(wav, snr_db=snr_db, rng=g)
+    # 3. Random circular shift (up to 0.2s)
+    if float(g.random()) < 0.5 and wav.size > 3200:
+        shift = int(g.integers(-3200, 3201))
+        wav = np.roll(wav, shift)
+    return np.clip(wav, -1.0, 1.0).astype(np.float32)
 
 
 def reencode_waveform_ffmpeg(

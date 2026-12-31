@@ -42,6 +42,7 @@ from veritas.models.audio_forensics import (
     add_gaussian_noise,
     aggregate_chunk_logits,
     apply_gain_and_silence_pad,
+    apply_waveform_augment,
     build_audio_model,
     extract_audio_features,
     load_audio_checkpoint,
@@ -183,6 +184,7 @@ class AudioSpoofDataset(Dataset):
         cache_dir: Path | None = DEFAULT_CACHE_DIR,
         max_duration_sec: float = 12.0,
         spec_aug_prob: float = 0.0,
+        waveform_aug_prob: float = 0.0,
         freq_mask_param: int = 6,
         time_mask_param: int = 12,
         seed: int = 17,
@@ -194,10 +196,14 @@ class AudioSpoofDataset(Dataset):
         self.train = train
         self.max_duration_sec = max_duration_sec
         self.spec_aug_prob = spec_aug_prob
+        self.waveform_aug_prob = float(waveform_aug_prob)
         self.freq_mask_param = freq_mask_param
         self.time_mask_param = time_mask_param
         self.base_dir = base_dir
         self._rng = np.random.default_rng(seed)
+        self._wav_cache_dir: Path | None = (cache_dir / "wav_16k_f16") if (cache_dir is not None and self.waveform_aug_prob > 0.0) else None
+        if self._wav_cache_dir is not None:
+            self._wav_cache_dir.mkdir(parents=True, exist_ok=True)
         self._shared_dir: Path | None = None
         if cache_dir is not None:
             ckey = _feature_cache_key(self.feature_config, self.chunk_config, max_duration_sec)
@@ -283,17 +289,69 @@ class AudioSpoofDataset(Dataset):
             os.replace(tmp, cpath)
         return feats, weights
 
+    def _load_augmented_chunk_feature(self, item: dict[str, Any]) -> np.ndarray:
+        sha = item["sha256"]
+        wav: np.ndarray | None = None
+        sr = STANDARD_SAMPLE_RATE
+        if self._wav_cache_dir is not None:
+            wpath = self._wav_cache_dir / f"{sha[:24]}.npy"
+            if wpath.is_file():
+                wav = np.load(wpath).astype(np.float32)
+        if wav is None:
+            wav, sr = decode_audio_file_16k(self._resolve_path(item), max_duration_sec=self.max_duration_sec)
+            if self._wav_cache_dir is not None:
+                wpath = self._wav_cache_dir / f"{sha[:24]}.npy"
+                tmp = wpath.with_suffix(".tmp.npy")
+                np.save(tmp, wav.astype(np.float16))
+                os.replace(tmp, wpath)
+        ccfg = self.chunk_config
+        if ccfg.get("enabled", False):
+            chunks, weights = slice_audio_chunks(
+                wav,
+                sample_rate_hz=sr,
+                chunk_sec=float(ccfg.get("chunk_sec", 3.0)),
+                hop_sec=float(ccfg.get("hop_sec", 1.5)),
+                max_chunks=int(ccfg.get("max_chunks", 6)),
+            )
+            probs = weights / max(1e-8, float(weights.sum()))
+            pick = int(self._rng.choice(len(chunks), p=probs))
+            chunk = chunks[pick]
+        else:
+            chunk = wav
+        chunk = apply_waveform_augment(chunk, rng=self._rng)
+        fcfg = self.feature_config
+        return extract_audio_features(
+            chunk,
+            sr,
+            feature_type=str(fcfg.get("feature_type", "log_mel")),
+            n_mels=int(fcfg.get("n_mels", 40)),
+            max_frames=int(fcfg.get("max_frames", 128)),
+            n_fft=int(fcfg.get("n_fft", 512)),
+            hop_length=int(fcfg.get("hop_length", 160)),
+        )
+
     def __getitem__(self, idx: int) -> dict[str, Any]:
         item = self.items[idx]
-        feats, weights = self._load_features_and_weights(item)
-        if self.train:
-            # Sample one chunk weighted gently toward higher energy during training
-            if feats.shape[0] > 1:
-                probs = weights / max(1e-8, float(weights.sum()))
-                pick = int(self._rng.choice(feats.shape[0], p=probs))
-                x = feats[pick].copy()
+        if self.train and self.waveform_aug_prob > 0.0 and float(self._rng.random()) < self.waveform_aug_prob:
+            x = self._load_augmented_chunk_feature(item)
+        else:
+            feats, weights = self._load_features_and_weights(item)
+            if self.train:
+                # Sample one chunk weighted gently toward higher energy during training
+                if feats.shape[0] > 1:
+                    probs = weights / max(1e-8, float(weights.sum()))
+                    pick = int(self._rng.choice(feats.shape[0], p=probs))
+                    x = feats[pick].copy()
+                else:
+                    x = feats[0].copy()
             else:
-                x = feats[0].copy()
+                return {
+                    "x": torch.from_numpy(feats[0] if feats.shape[0] == 1 else feats),
+                    "weights": torch.from_numpy(weights),
+                    "y": LABEL_TO_IDX[item["label"]],
+                    "idx": idx,
+                }
+        if self.train:
             if self.spec_aug_prob > 0.0 and float(self._rng.random()) < self.spec_aug_prob:
                 x = spec_augment(
                     x,
@@ -305,12 +363,7 @@ class AudioSpoofDataset(Dataset):
                 "x": torch.from_numpy(x),
                 "y": LABEL_TO_IDX[item["label"]],
             }
-        return {
-            "x": torch.from_numpy(feats[0] if feats.shape[0] == 1 else feats),
-            "weights": torch.from_numpy(weights),
-            "y": LABEL_TO_IDX[item["label"]],
-            "idx": idx,
-        }
+        raise RuntimeError("Unreachable")
 
 
 def compute_eer(y_true: np.ndarray, y_score: np.ndarray) -> float | None:
@@ -548,6 +601,7 @@ def train_candidate(
         max_epochs = min(12, int(max_epochs_override or config.get("max_epochs", 12)))
         patience = int(config.get("early_stop_patience", 3))
         spec_aug_prob = float(config.get("spec_aug_prob", 0.3))
+        waveform_aug_prob = float(config.get("waveform_aug_prob", 0.0))
         label_smoothing = float(config.get("label_smoothing", 0.0))
 
         train_ds = AudioSpoofDataset(
@@ -558,6 +612,7 @@ def train_candidate(
             cache_dir=cache_dir,
             max_duration_sec=max_duration_sec,
             spec_aug_prob=spec_aug_prob,
+            waveform_aug_prob=waveform_aug_prob,
             freq_mask_param=int(config.get("freq_mask_param", 6)),
             time_mask_param=int(config.get("time_mask_param", 12)),
             seed=seed,

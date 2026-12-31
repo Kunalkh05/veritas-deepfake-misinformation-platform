@@ -1,0 +1,35 @@
+{
+  "task": "image",
+  "candidates": [
+    {
+      "name": "multiscale_srm_64",
+      "arch": "multiscale_srm",
+      "use_fft": true,
+      "use_highpass": true,
+      "base_channels": 32,
+      "dropout": 0.25,
+      "input_size": 64,
+      "lr": 0.002,
+      "weight_decay": 0.0005,
+      "label_smoothing": 0.03,
+      "augment": true,
+      "scale_jitter_prob": 0.35,
+      "balance_sources": true
+    },
+    {
+      "name": "multiscale_srm_128",
+      "arch": "multiscale_srm",
+      "use_fft": true,
+      "use_highpass": true,
+      "base_channels": 32,
+      "dropout": 0.25,
+      "input_size": 128,
+      "lr": 0.0015,
+      "weight_decay": 0.0005,
+      "label_smoothing": 0.03,
+      "augment": true,
+      "scale_jitter_prob": 0.35,
+      "balance_sources": true
+    }
+  ]
+}

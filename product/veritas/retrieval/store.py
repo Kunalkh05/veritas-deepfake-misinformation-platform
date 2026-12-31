@@ -99,7 +99,25 @@ class VeritasStore:
                     CREATE INDEX IF NOT EXISTS idx_jobs_idem ON jobs(idempotency_key, owner_token_hash);
                     """
                 )
+                # Persist the revision in the same transaction as each evidence write.
+                # A job update must not invalidate an index in every worker.
+                con.execute("CREATE TABLE IF NOT EXISTS evidence_version (id INTEGER PRIMARY KEY, rev INTEGER NOT NULL)")
+                con.execute("INSERT OR IGNORE INTO evidence_version VALUES (1, 0)")
+                for table in ("passages", "documents"):
+                    for action in ("INSERT", "UPDATE", "DELETE"):
+                        con.execute(
+                            f"CREATE TRIGGER IF NOT EXISTS bump_{table}_{action} AFTER {action} ON {table} "
+                            "BEGIN UPDATE evidence_version SET rev = rev + 1 WHERE id = 1; END"
+                        )
                 con.commit()
+            finally:
+                con.close()
+
+    def evidence_revision(self) -> int:
+        with self._lock:
+            con = self._connect()
+            try:
+                return int(con.execute("SELECT rev FROM evidence_version WHERE id = 1").fetchone()[0])
             finally:
                 con.close()
 

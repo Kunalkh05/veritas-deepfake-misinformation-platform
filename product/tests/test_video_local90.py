@@ -298,3 +298,71 @@ def test_embedding_cache_train_resume_calibration_and_score_py_schema(tmp_path: 
     assert proc.returncode == 2
     status_obj = json.loads(proc.stdout)
     assert status_obj["status"] == "BLOCKED"
+
+
+def test_spatiotemporal_flow_boundary_and_av_sync():
+    from veritas.models.video_forensics import (
+        SpatioTemporalFrameEncoder,
+        compute_av_sync_score,
+        compute_facial_boundary_artifacts,
+        compute_optical_flow_features,
+    )
+
+    f0 = np.full((64, 64, 3), 120, dtype=np.uint8)
+    f1 = f0.copy()
+    f1[16:48, 20:44] = 180
+    flow = compute_optical_flow_features(f0, f1)
+    assert flow.shape == (8,)
+    assert np.all(np.isfinite(flow))
+
+    bnd = compute_facial_boundary_artifacts(f1, {"x": 16, "y": 16, "w": 32, "h": 32})
+    assert bnd.shape == (8,)
+    assert np.all(np.isfinite(bnd))
+
+    enc = SpatioTemporalFrameEncoder(embed_dim=80)
+    feats = enc.encode_frames([f0, f1, f0, f1], face_boxes=[{"x": 16, "y": 16, "w": 32, "h": 32}] * 4)
+    assert feats.shape == (4, 80)
+
+    wav = np.sin(2 * np.pi * 220 * np.linspace(0, 1.0, 16000)).astype(np.float32)
+    av = compute_av_sync_score(wav, [f0, f1, f0, f1], [0.0, 0.25, 0.5, 0.75])
+    assert av["av_sync_available"] == 1.0
+    assert -1.0 <= av["av_sync_corr"] <= 1.0
+
+    # Verify Engine._load_video_head routes embed_dim=80 to SpatioTemporalFrameEncoder
+    import dataclasses
+    from veritas.config import Settings
+    from veritas.engine import Engine
+    from veritas.models.video_forensics import TemporalAttentionHead, VideoTemporalDetectorAdapter
+    from veritas.registry import AssetManifest
+
+    head80 = TemporalAttentionHead(embed_dim=80, hidden_dim=32)
+    ckpt_p = Path(__file__).resolve().parents[1] / ".cache" / "tmp_test_video80.pt"
+    ckpt_p.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        torch.save({
+            "config": {"arch": "attention", "embed_dim": 80, "hidden_dim": 32, "missing_face_policy": "full_frame_fallback"},
+            "model_state_dict": head80.state_dict(),
+            "threshold": 0.5,
+            "temperature": 1.0,
+            "calibration_status": "uncalibrated",
+        }, ckpt_p)
+        settings = dataclasses.replace(Settings.from_env(), model_dir=ckpt_p.parent)
+        eng = Engine(settings=settings)
+        manifest = AssetManifest(
+            asset_id="test_video_80",
+            task="video_forgery",
+            provider="veritas_own_weights",
+            source="unit_test",
+            revision="0.1.0",
+            weight_filename=ckpt_p.name,
+            license="MIT",
+            weight_origin="own_weights",
+        )
+        adapter = eng._load_video_head(manifest, ckpt_p)
+        assert isinstance(adapter, VideoTemporalDetectorAdapter)
+        assert isinstance(adapter.encoder, SpatioTemporalFrameEncoder)
+        out = adapter.predict([f0, f1, f0, f1], [0.0, 0.25, 0.5, 0.75], [True, True, True, True])
+        assert out.status == "completed"
+    finally:
+        if ckpt_p.exists():
+            ckpt_p.unlink()
